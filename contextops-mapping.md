@@ -1,6 +1,6 @@
 # ContextOps Mapping
 
-This document is the explicit bridge between ContextBoundary and [ContextOps](https://github.com/kannanokannan/contextops). It maps every ContextBoundary architectural primitive to its corresponding ContextOps stage, practice, or role.
+This document is the explicit bridge between ContextBoundary and [ContextOps](https://github.com/context-stack-org/ContextOps). It maps every ContextBoundary architectural primitive to its corresponding ContextOps stage, practice, or role.
 
 Either framework can be adopted alone. Both gain operational potential when paired. This mapping is the seam.
 

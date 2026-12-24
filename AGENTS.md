@@ -24,8 +24,8 @@ Read `CLAUDE.md` before changing this repository. It is the canonical agent brie
 
 Before introducing any new term, check:
 
-https://github.com/kannanokannan/context-stack/blob/main/GLOSSARY.md
+https://github.com/context-stack-org/context-stack/blob/main/GLOSSARY.md
 
 Before making any cross-project decision, check:
 
-https://github.com/kannanokannan/context-stack/blob/main/DECISIONS.md
+https://github.com/context-stack-org/context-stack/blob/main/DECISIONS.md

@@ -261,7 +261,7 @@ An implementation declaring either capability MUST pass the corresponding scenar
 Harness requirement (D-03): the harness MUST assert the vocabulary (boundary-policy-spec §3.9), rule_id and detector_id when applicable.
 
 ## Notes
-- The gateway's generated [CONFORMANCE.md](https://github.com/kannanokannan/contextboundary-gw/blob/main/test/conformance/CONFORMANCE.md) records scenario totals and expected-failure counts.
+- The gateway's generated [CONFORMANCE.md](https://github.com/context-stack-org/contextboundary-gw/blob/main/test/conformance/CONFORMANCE.md) records scenario totals and expected-failure counts.
 - Engine note (D-03): Rego returns allow/deny + obligations. Scenarios are unchanged by the engine choice.
 - Detector scope: S-R4-03 tests exactly one enumerated detector. A secret matching no enumerated pattern passing through is a *documented* limitation (spec §3.7 non-goal), not a conformance failure.
 - `defer` is covered by the conditional scenarios S-R4-13 to S-R4-16 and S-R4-22, which run when an implementation declares `defer_rules`.

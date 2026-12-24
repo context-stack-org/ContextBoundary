@@ -6,7 +6,7 @@ ContextBoundary is one of the two specifications of the Context Stack. It govern
 
 ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it.
 
-The composition is defined once, in COMPOSITION.md: https://github.com/kannanokannan/context-stack/blob/main/COMPOSITION.md
+The composition is defined once, in COMPOSITION.md: https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md
 
 License: Apache 2.0. Status: v0.1 active.
 
@@ -16,24 +16,24 @@ MCP exposes or connects capabilities; ContextBoundary governs whether they are v
 
 ## Core
 
-- [FRAMEWORK.md](https://github.com/kannanokannan/ContextBoundary/blob/main/FRAMEWORK.md): Core framework specification
-- [README.md](https://github.com/kannanokannan/ContextBoundary/blob/main/README.md): Project overview
-- [RATIONALE.md](https://github.com/kannanokannan/ContextBoundary/blob/main/RATIONALE.md): Why this exists — sovereignty gap, CLOUD Act, design decisions
-- [ARCHITECTURE.md](https://github.com/kannanokannan/ContextBoundary/blob/main/ARCHITECTURE.md): Five-zone egress boundary model
-- [agent-authority-enforcement.md](https://github.com/kannanokannan/ContextBoundary/blob/main/agent-authority-enforcement.md): Agent authority runtime controls (E1-E3)
-- [vendor-continuity.md](https://github.com/kannanokannan/ContextBoundary/blob/main/vendor-continuity.md): Vendor/model availability controls (V1-V3)
-- [tier-classification.md](https://github.com/kannanokannan/ContextBoundary/blob/main/tier-classification.md): Egress Tier I / II / III definitions
-- [boundary-diagram.md](https://github.com/kannanokannan/ContextBoundary/blob/main/boundary-diagram.md): Five-zone boundary diagram and zone definitions
-- [vendor-tier-matrix.md](https://github.com/kannanokannan/ContextBoundary/blob/main/vendor-tier-matrix.md): Vendor placement across zones
-- [gdpr.md](https://github.com/kannanokannan/ContextBoundary/blob/main/gdpr.md): GDPR jurisdictional audit profile
-- [contextops-mapping.md](https://github.com/kannanokannan/ContextBoundary/blob/main/contextops-mapping.md): Bridge to ContextOps methodology
-- [maturity-ladder.md](https://github.com/kannanokannan/ContextBoundary/blob/main/maturity-ladder.md): Runtime-side maturity ladder for enforcement-point configuration
-- [patterns/](https://github.com/kannanokannan/ContextBoundary/tree/main/patterns): Runtime boundary, MCP boundary, and controlled wrapper deployment patterns
-- [examples/policy.yaml](https://github.com/kannanokannan/ContextBoundary/blob/main/examples/policy.yaml): Sample policy shape for discovery, invocation, approval, and audit
-- [consulting/](https://github.com/kannanokannan/ContextBoundary/tree/main/consulting): Practitioner kit — engagement shapes, SOW skeleton, scoring worksheet, egress assessment, contract checklist, stakeholder playbook, executive readout
+- [FRAMEWORK.md](https://github.com/context-stack-org/ContextBoundary/blob/main/FRAMEWORK.md): Core framework specification
+- [README.md](https://github.com/context-stack-org/ContextBoundary/blob/main/README.md): Project overview
+- [RATIONALE.md](https://github.com/context-stack-org/ContextBoundary/blob/main/RATIONALE.md): Why this exists — sovereignty gap, CLOUD Act, design decisions
+- [ARCHITECTURE.md](https://github.com/context-stack-org/ContextBoundary/blob/main/ARCHITECTURE.md): Five-zone egress boundary model
+- [agent-authority-enforcement.md](https://github.com/context-stack-org/ContextBoundary/blob/main/agent-authority-enforcement.md): Agent authority runtime controls (E1-E3)
+- [vendor-continuity.md](https://github.com/context-stack-org/ContextBoundary/blob/main/vendor-continuity.md): Vendor/model availability controls (V1-V3)
+- [tier-classification.md](https://github.com/context-stack-org/ContextBoundary/blob/main/tier-classification.md): Egress Tier I / II / III definitions
+- [boundary-diagram.md](https://github.com/context-stack-org/ContextBoundary/blob/main/boundary-diagram.md): Five-zone boundary diagram and zone definitions
+- [vendor-tier-matrix.md](https://github.com/context-stack-org/ContextBoundary/blob/main/vendor-tier-matrix.md): Vendor placement across zones
+- [gdpr.md](https://github.com/context-stack-org/ContextBoundary/blob/main/gdpr.md): GDPR jurisdictional audit profile
+- [contextops-mapping.md](https://github.com/context-stack-org/ContextBoundary/blob/main/contextops-mapping.md): Bridge to ContextOps methodology
+- [maturity-ladder.md](https://github.com/context-stack-org/ContextBoundary/blob/main/maturity-ladder.md): Runtime-side maturity ladder for enforcement-point configuration
+- [patterns/](https://github.com/context-stack-org/ContextBoundary/tree/main/patterns): Runtime boundary, MCP boundary, and controlled wrapper deployment patterns
+- [examples/policy.yaml](https://github.com/context-stack-org/ContextBoundary/blob/main/examples/policy.yaml): Sample policy shape for discovery, invocation, approval, and audit
+- [consulting/](https://github.com/context-stack-org/ContextBoundary/tree/main/consulting): Practitioner kit — engagement shapes, SOW skeleton, scoring worksheet, egress assessment, contract checklist, stakeholder playbook, executive readout
 
 ## Related projects
 
-- [context-stack](https://github.com/kannanokannan/context-stack): Canonical terminology, locked decisions, and family framing
-- [ContextOps](https://github.com/kannanokannan/ContextOps): Enterprise AI context governance framework
-- [Sthala](https://github.com/kannanokannan/Sthala): Reference implementation for governed runtime placement; consumes ContextBoundary's egress contract
+- [context-stack](https://github.com/context-stack-org/context-stack): Canonical terminology, locked decisions, and family framing
+- [ContextOps](https://github.com/context-stack-org/ContextOps): Enterprise AI context governance framework
+- [Sthala](https://github.com/context-stack-org/Sthala): Reference implementation for governed runtime placement; consumes ContextBoundary's egress contract

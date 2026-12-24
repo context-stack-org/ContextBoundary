@@ -12,7 +12,7 @@ The ContextBoundary Egress Assessment converts boundary visibility into a maturi
 | 4 | Enforced | Discovery, invocation, egress, approval, and audit controls are implemented consistently. |
 | 5 | Optimizing | Boundary telemetry drives continuous drift detection, vendor governance, and procurement decisions. |
 
-This 1-5 model scores organizational maturity. That axis is owned by [ContextOps Levels 1-5](https://github.com/kannanokannan/ContextOps).
+This 1-5 model scores organizational maturity. That axis is owned by [ContextOps Levels 1-5](https://github.com/context-stack-org/ContextOps).
 
 A separate, orthogonal runtime axis exists; see [`maturity-ladder.md`](../maturity-ladder.md). It describes the configuration state of the enforcement point, not the organization.
 

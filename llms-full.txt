@@ -2,7 +2,7 @@
 
 Version: v0.1
 License: Apache 2.0
-Repo: https://github.com/kannanokannan/ContextBoundary
+Repo: https://github.com/context-stack-org/ContextBoundary
 
 ---
 
@@ -158,4 +158,4 @@ examples/policy.yaml   - Sample policy shape
 ---
 
 ContextBoundary v0.1 - Apache 2.0
-https://github.com/kannanokannan/ContextBoundary
+https://github.com/context-stack-org/ContextBoundary

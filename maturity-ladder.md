@@ -8,7 +8,7 @@ ContextBoundary presents many requirements at once; adopters need to know what a
 
 | Axis | Authority | What it describes |
 |---|---|---|
-| Organizational maturity | [ContextOps Levels 1–5](https://github.com/kannanokannan/ContextOps) | The organizational maturity model; its content is not restated here. |
+| Organizational maturity | [ContextOps Levels 1–5](https://github.com/context-stack-org/ContextOps) | The organizational maturity model; its content is not restated here. |
 | Runtime maturity | This ladder | The configuration state of the enforcement point. |
 
 These axes are orthogonal and non-competing.

@@ -7,9 +7,9 @@ Read this before touching any file in this repo.
 
 ## Canonical Reference
 
-Before introducing any new term: check https://github.com/kannanokannan/context-stack/blob/main/GLOSSARY.md
+Before introducing any new term: check https://github.com/context-stack-org/context-stack/blob/main/GLOSSARY.md
 
-Before making any cross-project decision: check https://github.com/kannanokannan/context-stack/blob/main/DECISIONS.md
+Before making any cross-project decision: check https://github.com/context-stack-org/context-stack/blob/main/DECISIONS.md
 
 Terminology defined in GLOSSARY.md overrides any local usage in this repo.
 
@@ -20,8 +20,8 @@ Terminology defined in GLOSSARY.md overrides any local usage in this repo.
 **ContextBoundary** is an open-source governing specification that defines where AI-processed data is permitted to flow. It is not a tool, not a SaaS product, not a runtime enforcer. It is a specification. Runtime products (firewalls, gateways, proxies) implement it.
 
 - **License:** Apache 2.0
-- **Repo:** https://github.com/kannanokannan/ContextBoundary
-- **Owner:** kannanokannan
+- **Repo:** https://github.com/context-stack-org/ContextBoundary
+- **Owner:** kannan-o-kannan
 - **Status:** Active. v0.1 published.
 - **Current version:** 0.1 (not Draft — never add "Draft" to the version label)
 
@@ -37,7 +37,7 @@ Terminology defined in GLOSSARY.md overrides any local usage in this repo.
 
 ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it.
 
-The composition is defined once, in COMPOSITION.md: https://github.com/kannanokannan/context-stack/blob/main/COMPOSITION.md
+The composition is defined once, in COMPOSITION.md: https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md
 
 ContextBoundary is one of the two specifications. It governs data egress and action. Do not conflate the two specifications with each other, or with the implementations that apply them.
 

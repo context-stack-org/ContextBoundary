@@ -21,7 +21,7 @@ If a client takes away only one of these, make it the third. Most organisations 
 Run it yourself first, on the machine you will present from. Do not demonstrate anything you have not personally seen work that day.
 
 ```
-git clone https://github.com/kannanokannan/contextboundary-gw
+git clone https://github.com/context-stack-org/contextboundary-gw
 cd contextboundary-gw
 npm ci
 npm run test:conformance

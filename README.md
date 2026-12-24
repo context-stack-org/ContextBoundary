@@ -4,7 +4,7 @@ When AI systems process data, that data moves — into prompts, embeddings, logs
 
 ContextBoundary is the egress governance specification that closes it. Deployment-agnostic, regulatory-mapped, enforceable at the network layer.
 
-Version: 1.1.0 (2026-12-05, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/kannanokannan/ContextBoundary)
+Version: 1.1.0 (2026-12-05, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/context-stack-org/ContextBoundary)
 
 ---
 
@@ -14,7 +14,7 @@ Modern AI systems let interpretation, decision-making, and execution share one t
 
 This project is part of the context-stack, which separates interpretation from authority: intelligence proposes, governance validates, execution authorizes. Intelligence can suggest anything. Authority stays deterministic.
 
-Full doctrine: https://github.com/kannanokannan/context-stack
+Full doctrine: https://github.com/context-stack-org/context-stack
 
 ---
 
@@ -42,7 +42,7 @@ See also the scope of automatic enforcement in `FRAMEWORK.md`: the reference mec
 
 **Out of scope: the intent-envelope subsystem.** The declared-intent envelopes behind AARM R2/R3 are implemented and tested in `contextboundary-gw`, but no document in this repository specifies their format, issuance, amendment or expiry. They are not a ContextBoundary requirement, and they are out of scope for ContextBoundary 1.0: conforming to ContextBoundary neither requires nor implies them. `boundary-audit-spec.md` §3 already records the gateway's `envelope.amend` event as a divergence on the same grounds. They come into scope only when a normative envelope specification is written and ratified.
 
-It is the technical-layer companion to [**ContextOps**](https://github.com/kannanokannan/ContextOps) (organisational governance) and is consumed by [**Sthala**](https://github.com/kannanokannan/Sthala) (reference implementation for governed runtime placement).
+It is the technical-layer companion to [**ContextOps**](https://github.com/context-stack-org/ContextOps) (organisational governance) and is consumed by [**Sthala**](https://github.com/context-stack-org/Sthala) (reference implementation for governed runtime placement).
 
 ---
 
@@ -186,9 +186,9 @@ All three are buyable outcomes. ContextBoundary makes the diagnosis legible.
 
 ## The Family
 
-ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it. The composition is defined once, in [COMPOSITION.md](https://github.com/kannanokannan/context-stack/blob/main/COMPOSITION.md).
+ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it. The composition is defined once, in [COMPOSITION.md](https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md).
 
-ContextBoundary is one of the two specifications: it governs where data is allowed to go. Its reference gateway is [contextboundary-gw](https://github.com/kannanokannan/contextboundary-gw). Sthala consumes ContextBoundary's egress contract.
+ContextBoundary is one of the two specifications: it governs where data is allowed to go. Its reference gateway is [contextboundary-gw](https://github.com/context-stack-org/contextboundary-gw). Sthala consumes ContextBoundary's egress contract.
 
 ---
 
@@ -266,4 +266,4 @@ ContextBoundary 1.1.0. Licensed under Apache 2.0. Feedback welcome via GitHub Is
 
 The stack's composition is stated once in this file, under [The Family](#the-family).
 
-Canonical terminology and cross-project decisions: [context-stack](https://github.com/kannanokannan/context-stack)
+Canonical terminology and cross-project decisions: [context-stack](https://github.com/context-stack-org/context-stack)
