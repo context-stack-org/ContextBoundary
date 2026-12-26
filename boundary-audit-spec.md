@@ -1,8 +1,8 @@
 # Boundary Audit Spec (D4)
 
 **The evidential half of the thesis: reconstruct what happened from logs + policy alone.**
-Version 1.0.0 (2026-12-03) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan
-Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.0.0 and boundary-conformance-scenarios.md 1.0.0.
+Version 1.1.0 (2026-12-26) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan
+Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.1.0 and boundary-conformance-scenarios.md 1.2.0.
 Supersedes v0.2.2. G3 aligns the receipt verifier, replay outcomes, resumption failure evidence and minimum-corpus assertions with the ratified A-04 rulings.
 
 ---
@@ -56,6 +56,8 @@ timestamp:   <RFC3339; descriptive, not the ordering key — seq is>
 ```
 
 ### 2.1 Conditional decision fields
+
+`session_rule_id` MUST be present exactly when `reason` is `session_sequence`.
 
 `transform_id`, `original_action_hash` and `resulting_action_hash` MUST be present exactly when `decision == modify`, and `resume_token` and `defer_reason` MUST be present exactly when `decision == defer`, subject to the exception below. Action hashes MUST be SHA-256 over the canonical action. Identifiers and reason codes MUST satisfy §1. These fields MUST NOT carry payload.
 
@@ -152,6 +154,16 @@ The verifier MUST use an intact log and the policy whose hash == events' `policy
 
 With an intact chain and sufficient policy replay evidence, reconstruction without trusting the operator can be claimed only for an `ed25519` seal verified under the key trust conditions in §0.
 
+### Session rules
+
+For `session_sequence`, `replay_inputs` MUST carry `session_trigger`: the `seq` and `capability` of the earliest action in the session record that satisfies the named rule. This `seq` is the position in the session record, not the chain `seq`.
+
+For an R3 event with reason `session_sequence`, the verifier MUST confirm, from the policy artifact, that the named rule exists, that the trigger capability is in `first`, that the action's capability is in `then`, and that the decision equals the rule's outcome. A mismatch is `log_policy_divergence`. Missing inputs are `replay_insufficient`. For a resumption (`deferred.resume`) with this reason, the verifier MUST report `replay_insufficient`, because the event does not record the resumed action's capability.
+
+A verifier that does not support `session_rules` MUST report `replay_insufficient` for these events, not `log_policy_divergence`.
+
+Each request is its own sealed chain, so replay confirms that the recorded trigger justifies the decision. It does not independently prove that the earlier action took place, or that an `allow` had no earlier trigger. That needs ordered evidence across requests (S-AUD-13, planned for 1.x).
+
 ## 7. Sink neutrality + profiles
 
 A conformant sink MUST preserve per-session ordering, exact values, chain fields verbatim, seal + tombstone durability. A conformant sink MUST NOT reorder, coalesce or drop events or mutate canonical hashes.
@@ -183,6 +195,7 @@ A conformant sink MUST preserve per-session ordering, exact values, chain fields
 Not a SIEM / not real-time alerting. The operator MUST configure retention duration at deploy time (DA-2). Not encryption-at-rest (§1 means no Tier-I content in the log). Detector *correctness* is proven by policy conformance, not here.
 
 ## Changelog
+- 2026-12-26 — **v1.1.0.** Session-rule decisions record the deciding rule and trigger for bounded replay.
 - 2026-12-03 — v1.0.0. Released as ContextBoundary 1.0.0. §5: gateway-derived events take their authority from an agent-signed parent in the same chain (J17-4). §8: S-AUD-02, S-AUD-07, S-AUD-08/09 restated; S-AUD-13 moves to 1.x.
 - 2026-12-02 — v0.3.0. G3 minimum audit corpus and receipt verification, split resumption failures, canonical step_up, and replay codes under A04-2/4/7/8/9.
 - 2026-12-02 — v0.2.2. G2.8 keyword pass on the remaining requirements, with named subjects. §2.1: `E1` is an admissible `rule_id` (ruling A02-5 adopts the 2026-09-20 divergence). §8 marked pending G3. No other requirement added or removed.

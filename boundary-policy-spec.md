@@ -1,7 +1,7 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
+Version: 1.1.0 (2026-12-26) · License: Apache 2.0
 
 Supersedes v0.5.0. G3 aligns the canonical decision vocabulary, default handling and R5 denial codes with the ratified A-04 rulings.
 
@@ -53,6 +53,7 @@ egress_tiers:      # data sensitivity zones, CANON: I most protected .. III leas
 egress_detectors:  # escalate-only content detectors (§3.7)
 identities:        # agents + their grants (A1, A2, A4)
 capabilities:      # tools/MCP surfaces + their requirements (E2, E3, egress)
+session_rules:     # optional ordered capability pairs (§3.10)
 endpoints:         # upstream model/compute endpoints for continuity (V1-V3)
 audit:             # what each crossing must emit (D4)
 ```
@@ -261,13 +262,44 @@ For a matching rule, the implementation MUST emit `decision: defer` with a `resu
 
 **Scope note.** The conditional `modify` and `defer` scenarios in the G3 corpus apply only when the respective capabilities are declared (`CONFORMANCE.md` §3). In the reference gateway both capabilities are session-bound; the intent-envelope subsystem remains outside the Core 1.0 contract. This section was added in 2026-09 after two independent implementability reviews found the decision vocabulary under-specified.
 
+### 3.10 session_rules (optional capability)
+
+A session rule holds an action that is permitted on its own but not after an earlier action in the same session.
+
+```yaml
+session_rules:
+  - id: data-leak
+    description: Customer data read, then a message sent outside
+    first: [read-customer-record]
+    then: [send-external-message]
+    outcome: step_up          # step_up (default) | deny
+```
+
+**Declaration.** The policy author MUST give each rule a unique `id`, a non-empty `first` list and a non-empty `then` list. Each entry MUST be the exact identifier of a declared capability. The policy author MAY set `outcome` to `step_up` or `deny`. The compiler MUST use `step_up` when `outcome` is absent. The compiler MUST reject a policy with a duplicate rule `id`, an empty list, an undeclared capability or any other `outcome`. An implementation that does not support `session_rules` MUST refuse to load a policy that contains it.
+
+**Session record.** For each session, the implementation MUST keep an ordered record of the actions it has evaluated, holding at least a sequence number, the action type, the capability and the decision. The implementation MUST NOT accept this record, or any part of it, from the caller. The record MUST NOT contain payloads.
+
+**What counts.** An `invoke` action counts as having occurred when its decision is `allow` or `modify`. A deferred action counts when its resumption is permitted. An action that was denied, held for approval or is still deferred MUST NOT count. A permitted action MUST count whether or not the upstream call succeeds, and whether or not its response is later blocked under R4.
+
+**Evaluation.** The implementation MUST evaluate session rules on `invoke` actions, after R1 to R3 and any stricter session control, and only when the action would otherwise be permitted or deferred. When the action's capability is in a rule's `then` list and any capability in that rule's `first` list has already occurred in the session, the rule matches. The identity that performed the earlier action does not affect the match. Discovery is not affected.
+
+**Outcome.** On a match the implementation MUST return the rule's `outcome` with `rule_id: R3` and `reason: session_sequence`, and MUST name the matching rule in `session_rule_id`. For `step_up`, the implementation MUST include an obligation (§3.8) whose `approver_role` is the calling identity's `accountable_owner`. When several rules match, the implementation MUST apply `deny` if any matching rule has that outcome, and MUST name the first matching rule, in policy order, that has the outcome applied.
+
+**Tighten only.** A session rule MUST NOT make any decision less strict. The implementation MUST NOT apply a transform to avoid a match. A resumed action MUST be evaluated against session rules at the time it resumes.
+
+**Session required.** The implementation MUST NOT permit an `invoke` of a capability named in any session rule unless the action belongs to an open session. When the session identifier is missing, the implementation MUST deny with `rule_id: E1` and `reason: identity_unverified`, because the action cannot be tied to a session. When the identifier names a session that was never opened, the implementation MUST deny. This applies to `first` and `then` capabilities alike, because an unrecorded first action would hide the pair.
+
+**Atomicity.** The implementation MUST evaluate an action against the record and append that action's result as one atomic step per session. Two simultaneous requests MUST NOT both be evaluated against a record that omits the other.
+
+**Limits (informative).** A session rule sees one session. It does not connect actions across sessions, sees only actions that pass through the boundary, and matches capability identifiers, not the content or subject of a call. It does not know whether both actions concerned the same customer. An operator who lets agents open their own sessions weakens it. An implementation should not be described as detecting general cumulative risk on the strength of this section.
+
 ## 4. The five canonical rules (decision order)
 
 The implementation MUST evaluate rules top-down. The implementation MUST give precedence to the first denying match. The implementation MUST close by default.
 
 1. **R1 Identity (E1/A1):** the implementation MUST deny an invocation with a missing or unverified identity, recording `rule_id: E1` and `reason: identity_unverified`. The compiler rejects a missing accountable-owner binding (§3.3). The reference gateway's internal Rego evaluator retains `R1/unbound_identity` for an unknown policy identity, but the invocation path authenticates the identity before invoking that evaluator.
 2. **R2 Discovery + source trust (E3/A4):** the implementation MUST return only capabilities where tier ≥ discover_min_tier AND source ∈ trusted_sources at discovery. At invocation the implementation MUST recheck source trust before R3. The implementation MUST deny an untrusted source with `untrusted_source` before R3 is reached. (Locks the S-R2-04 / S-R3-04 precedence — see conformance v0.2.1.)
-3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload.
+3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules.
 4. **R4 Egress (CANON):** the implementation MUST start with `p(zone)` for the calling identity's policy-bound endpoint. The caller MAY supply `crossing_egress_tier` as a tightening tag. For a supplied tier, the implementation MUST compute the effective ceiling as `min(p(endpoint.zone), p(action.crossing_egress_tier))`. The implementation MUST use the endpoint ceiling for a missing or null tag. The implementation MUST fail closed for a non-null tag outside the tier vocabulary. The implementation MUST NOT derive the ceiling from the action alone. The implementation MUST fail closed if the policy binding cannot be resolved. If `effective_p(response)` (§3.7) exceeds the effective ceiling, the implementation MUST deny with `egress_violation` unless a declared remediation transform narrows the action enough to pass (§3.9). When such a transform succeeds, the implementation MUST return `modify` with `transform_applied`. The implementation MUST record `detector_id` when a detector raised protection.
 5. **R5 Continuity (V3):** On suspension, the implementation MUST reroute to an equal-or-stricter (equal-or-higher-p) fallback. The implementation MUST deny with `undeclared_fallback` if the signal names a target not declared in policy. Otherwise, if no fallback is declared, the implementation MUST deny with `no_fallback`. If fallbacks are declared but none qualifies, the implementation MUST deny with `no_valid_fallback`.
    Authenticating the endpoint suspension signal is tracked under G2.3b and is outside this revision's scope.
@@ -355,12 +387,21 @@ In B, agent:run-l1 (T1): cannot see `read-secrets` (discover_min_tier T3 + sourc
     "capabilities": {"type":"array","items":{"type":"object",
       "required":["id","source","required_tier","discover_min_tier","egress_tier"],
       "properties":{"egress_tier":{"enum":["I","II","III"]}}}},
+    "session_rules": {"type":"array","items":{"type":"object",
+      "required":["id","first","then"],
+      "properties":{
+        "id":{"type":"string","minLength":1},
+        "description":{"type":"string"},
+        "first":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "then":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "outcome":{"enum":["step_up","deny"],"default":"step_up"}}}},
     "endpoints": {"type":"array","items":{"type":"object",
       "required":["id","continuity_class","zone"]}}
   }
 }
 ```
 Validation rules:
+- The compiler MUST check unique session rule IDs and resolve `first` and `then` against declared capabilities (§3.10).
 - The compiler MUST resolve every identity's `endpoint` against the declared endpoint IDs. This cross-reference is outside the abridged schema.
 - The schema admits `approve` only as the deprecated source alias (§2). The validator MUST reject a default outside the canonical `deny` and `step_up` vocabulary after source alias normalization. The validator MUST reject `step_up` without `metadata.default_approver_role`.
 - The validator MUST reject `tiers[].domain` in v0 (Q1).
@@ -378,6 +419,7 @@ Notes:
 - Q4 egress: the implementation MUST use the declared floor (§3.7). Detectors MUST NOT lower protection. The implementation MUST escalate uncertainty. General DLP is outside the scope.
 
 ## Changelog
+- 2026-12-26 — **v1.1.0.** Optional session rules added in §3.10.
 - 2026-12-03 — **v1.0.0.** Released as ContextBoundary 1.0.0. No requirement changed from 0.6.0.
 - 2026-12-02 — **v0.6.0.** G3: `step_up` replaces `approve` (A02-3, A04-5), with `approve` kept as a deprecated source alias; a `step_up` default holds unmatched actions under `metadata.default_approver_role` (A04-6); R5 names three denial codes (A04-3). Drafted by Hanuman, finalised by Chanakya.
 - 2026-12-02 — **v0.5.0.** G2.8 BCP 14 keyword pass: every requirement carries one keyword and a named subject (implementation, compiler, validator, policy author, caller); examples, notes and the changelog are declared informative. No requirement added or removed; no intended strength change. Three strength questions resolved: closed by default is MUST NOT allow; `default_decision` MUST be `deny` or `approve`; the detector set SHOULD stay small. R1 identity outcome aligned with the gateway (A02-5: `E1`/`identity_unverified`). Drafted by Hanuman, finalised by Chanakya.
