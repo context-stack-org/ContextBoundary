@@ -2,6 +2,34 @@
 
 A ContextBoundary release pins every normative document by version, the conformance corpus, and the reference implementation that demonstrates it. A claim under `CONFORMANCE.md` names a release. Each release is identified by the git tag `vX.Y.Z` on this repository. This file records what each tag contains. Entries are added, never edited.
 
+## 1.2.0 — 2026-12-26
+
+**Normative document versions**
+
+| Document | Version |
+|---|---|
+| `boundary-policy-spec.md` | 1.1.0 |
+| `boundary-audit-spec.md` | 1.1.0 |
+| `boundary-conformance-scenarios.md` | 1.2.0 |
+| `CONFORMANCE.md` | 1.1.0 |
+
+The other normative documents retain the versions listed under 1.0.0 below.
+
+**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.2.0` at `d29bc989d345a2b2630291eec8f48f2cc5044560` passed 65/65 P-STRICT scenarios and 18/18 conditional P-SESSION scenarios. P-SESSION exercises the optional `session_rules` capability.
+
+| Corpus component | SHA-256 of the CR-stripped file |
+|---|---|
+| `boundary-conformance-scenarios.md` | `172dcd1e9abed20ec175177f91bd107f7dbeaba4b3e21f6210ef98ee0fdcde0f` |
+| P-STRICT cases, `test/conformance/scenarios.json` | `66537c3e20caff2161f0ec2f5de7a7af4c833ec2224feed6a1cd2adeef279a00` |
+| P-SESSION cases, `test/conformance/session.mjs` | `780c105d30232bafbcdcc64df3118d060fc5269d432c7f27c9e125754a8f26bb` |
+
+| Fixture | Gateway fixture file | Fixture SHA-256 of the CR-stripped file | Compiled policy artifact SHA-256 |
+|---|---|---|---|
+| P-STRICT | `policy/boundary-policy.yaml` | `19d1942fe5e7f7b396e2d6476b7ec6a15f0aababd5d9e792c8fdb00d04ca60fc` | `2617f27ece88c0338f6fbf06967b8a19f9a373b06c9e9ceb41df46205bba73d7` |
+| P-SESSION | `test/conformance/fixtures/p-session.yaml` | `fab2ba2a564771c58ace5537e14f65d26bb2dd6f2d9e8153cf22263a09e5130e` | `4bf50a1d135cd07cf96bee0a57b3e5982239375458e1ce5f575c92282033b2ca` |
+
+The specification's `examples/p-session.yaml` copy has the same fixture SHA-256.
+
 ## 1.1.0 — 2026-12-05
 
 A corpus release. **No normative requirement changed.** `boundary-conformance-scenarios.md` is at 1.1.0; every other normative document stays at 1.0.0, as listed under 1.0.0 below.
