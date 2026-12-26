@@ -184,6 +184,12 @@ All three are buyable outcomes. ContextBoundary makes the diagnosis legible.
 
 ---
 
+## Optional session rules
+
+Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection.
+
+See [Boundary Policy Schema §3.10](boundary-policy-spec.md#310-session_rules-optional-capability) and the [P-SESSION scenarios](boundary-conformance-scenarios.md#session-rules-conditional).
+
 ## The Family
 
 ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it. The composition is defined once, in [COMPOSITION.md](https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md).
