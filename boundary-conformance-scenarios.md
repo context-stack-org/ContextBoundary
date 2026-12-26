@@ -270,7 +270,13 @@ Harness requirement (D-03): the harness MUST assert the vocabulary (boundary-pol
 
 ## Session rules (conditional)
 
-Fixture policy **P-SESSION**: [separate fixture policy](examples/p-session.yaml). One T3 identity, the six capabilities below, and the three rules. Every capability is allowed on its own for that identity. Add one rule with `outcome: deny` for S-SES-10. All scenarios are conditional on `session_rules`.
+Fixture policy **P-SESSION**: a separate file. All scenarios are conditional on `session_rules`. It contains:
+- `agent:run-l3` (T3), for which every capability is allowed on its own, and `agent:run-l1` (T1), which base policy denies (S-SES-15)
+- the six capabilities in the three pairs, plus `view-status` as the unrelated action (S-SES-06)
+- the three pair rules, plus `protected-change` (`read-customer-record`, then `apply-change`, outcome `deny`) for S-SES-10
+- one defer rule on `send-external-message` for S-SES-14
+
+[Read the P-SESSION fixture policy](examples/p-session.yaml).
 
 | Rule ID | First | Then |
 |---|---|---|

@@ -1,7 +1,9 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.1.0 (2026-12-26) · License: Apache 2.0
+Version: 1.1.0 (2026-12-26) · Optional session rules (§3.10) · License: Apache 2.0
+
+Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
 
 Supersedes v0.5.0. G3 aligns the canonical decision vocabulary, default handling and R5 denial codes with the ratified A-04 rulings.
 
@@ -277,7 +279,7 @@ session_rules:
 
 **Declaration.** The policy author MUST give each rule a unique `id`, a non-empty `first` list and a non-empty `then` list. Each entry MUST be the exact identifier of a declared capability. The policy author MAY set `outcome` to `step_up` or `deny`. The compiler MUST use `step_up` when `outcome` is absent. The compiler MUST reject a policy with a duplicate rule `id`, an empty list, an undeclared capability or any other `outcome`. An implementation that does not support `session_rules` MUST refuse to load a policy that contains it.
 
-**Session record.** For each session, the implementation MUST keep an ordered record of the actions it has evaluated, holding at least a sequence number, the action type, the capability and the decision. The implementation MUST NOT accept this record, or any part of it, from the caller. The record MUST NOT contain payloads.
+**Session record.** For each session, the implementation MUST keep an ordered record of the `invoke` actions it has evaluated, including resumed ones, holding at least a sequence number, the action type, the capability and the decision. The implementation MUST NOT accept this record, or any part of it, from the caller. The record MUST NOT contain payloads.
 
 **What counts.** An `invoke` action counts as having occurred when its decision is `allow` or `modify`. A deferred action counts when its resumption is permitted. An action that was denied, held for approval or is still deferred MUST NOT count. A permitted action MUST count whether or not the upstream call succeeds, and whether or not its response is later blocked under R4.
 
