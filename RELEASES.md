@@ -2,6 +2,17 @@
 
 A ContextBoundary release pins every normative document by version, the conformance corpus, and the reference implementation that demonstrates it. A claim under `CONFORMANCE.md` names a release. Each release is identified by the git tag `vX.Y.Z` on this repository. This file records what each tag contains. Entries are added, never edited.
 
+## 1.3.0 — pending release
+
+| Document | Version |
+|---|---|
+| `boundary-policy-spec.md` | 1.2.0 |
+| `boundary-audit-spec.md` | 1.2.0 |
+| `boundary-conformance-scenarios.md` | 1.3.0 |
+| `CONFORMANCE.md` | 1.2.0 |
+
+The gateway commit and corpus hashes are recorded when this release is tagged.
+
 ## 1.2.0 — 2026-12-26
 
 **Normative document versions**

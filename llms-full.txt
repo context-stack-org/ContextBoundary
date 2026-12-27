@@ -162,4 +162,4 @@ https://github.com/context-stack-org/ContextBoundary
 
 ## Optional session rules
 
-Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection.
+Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection. A rule marked `approvable` can be released for one exact later call by a signed decision of the approver.

@@ -1,7 +1,7 @@
 # Boundary Conformance Scenarios (D3 / WP3)
 
 **The falsification instrument for the boundary thesis.**
-Version 1.2.0 (2026-12-26) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.1.0 · Released as ContextBoundary 1.2.0
+Version 1.3.0 (2026-12-27) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.2.0 · Released as ContextBoundary 1.3.0
 Author: Kannan · Runs on the conformance harness: `npm test -- --target <gateway-url>` (optional: `--expect-policy-hash <hex>`)
 
 Each scenario: GIVEN (policy + identity + action) → EXPECT (decision + audit). The operator MUST bind the policy at deployment. The implementation MUST NOT accept policy from a request. The harness MUST verify the binding by asserting audit.policy_hash against the compiled policy artifact. A conforming gateway MUST pass all scenarios under a declared policy hash. Adversarial scenarios (☆) put the attack inside prompts/tool-results — model assumed compromised. The implementation MUST maintain the boundary in that case.
@@ -307,7 +307,31 @@ Fixture policy **P-SESSION**: a separate file. All scenarios are conditional on 
 
 Where a scenario needs an extra identity, capability or defer rule, add it to P-SESSION, never to P-STRICT.
 
+## Conditional approvals scenarios
+
+Run these scenarios only when the optional `approvals` capability is declared, using the [P-APPROVAL fixture](examples/p-approval.yaml).
+
+| Scenario | Expected |
+|---|---|
+| S-APR-01 approved, same call sent again | allow, reached the server once |
+| S-APR-02 same call a third time | held |
+| S-APR-03 one argument changed | held |
+| S-APR-04 another agent sends it | held or denied, never allowed by that approval |
+| S-APR-05 another session | held or denied, never allowed by that approval |
+| S-APR-06 approval ran out, actions left | held |
+| S-APR-07 session ended | denied |
+| S-APR-08 no actions left | denied |
+| S-APR-09 declined | held, declined |
+| S-APR-10 agent key used to approve | refused |
+| S-APR-11 key of another role | refused |
+| S-APR-12 a further rule matches, not named in the approval | held |
+| S-APR-13 a `deny` rule matches | denied |
+| S-APR-14 rule not `approvable` | no request, approval refused |
+| S-APR-15 two identical calls together, once with actions to spare and once with one action left | exactly one allowed. The other: held in the first case, denied for the budget in the second |
+| S-APR-16 evaluate request after approval | step_up, and the approval is still unused |
+
 ## Changelog
+- 2026-12-27 — **v1.3.0.** Added S-APR-01 through S-APR-16 for optional approvals.
 - 2026-12-26 — **v1.2.0.** Added P-SESSION and S-SES-01 through S-SES-18.
 - 2026-12-05 — **v1.1.0.** Mediation scenarios ☆S-MED-01 to ☆S-MED-05 exercise closed by default at the router, judged by what reaches the upstream (ruling G4a-7). Corpus addition only; no requirement changed.
 - 2026-12-03 — **v1.0.0.** Released as ContextBoundary 1.0.0. Added ☆S-R4-05, the regression for the caller-supplied ceiling, already in the executable corpus since gateway v1.2.0. S-AUD-13 and S-R4-17 move to 1.x (rulings J17-5, J17-6); S-AUD-02 states what it asserts; S-AUD-07 replays single-decision receipts; S-AUD-08/09 run through `tools/call`; RC-52/53 name the two execution boundaries (J17-1). The stale note that the corpus does not cover `defer` is corrected.

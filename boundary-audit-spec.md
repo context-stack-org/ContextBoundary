@@ -1,8 +1,8 @@
 # Boundary Audit Spec (D4)
 
 **The evidential half of the thesis: reconstruct what happened from logs + policy alone.**
-Version 1.1.0 (2026-12-26) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · Released as ContextBoundary 1.2.0
-Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.1.0 and boundary-conformance-scenarios.md 1.2.0.
+Version 1.2.0 (2026-12-27) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · Released as ContextBoundary 1.3.0
+Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.2.0 and boundary-conformance-scenarios.md 1.3.0.
 Supersedes v0.2.2. G3 aligns the receipt verifier, replay outcomes, resumption failure evidence and minimum-corpus assertions with the ratified A-04 rulings.
 
 ---
@@ -56,6 +56,8 @@ timestamp:   <RFC3339; descriptive, not the ordering key — seq is>
 ```
 
 ### 2.1 Conditional decision fields
+
+`approval` MUST be present exactly when `reason` is `session_sequence_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` stays absent on that event, because the statement names the rules.
 
 `session_rule_id` MUST be present exactly when `reason` is `session_sequence`.
 
@@ -162,6 +164,8 @@ For an R3 event with reason `session_sequence`, the verifier MUST confirm, from 
 
 A verifier that does not support `session_rules` MUST report `replay_insufficient` for these events, not `log_policy_divergence`.
 
+For an R3 event with reason `session_sequence_approved`, the verifier MUST check the approver's signature, that the statement matches the event's session, agent, action hash and policy hash, that the decision is an approval, that the event is not later than its end time, and that each named rule exists, is `approvable` and lists the capability in `then`. A mismatch is `log_policy_divergence`. Missing evidence or a missing approver key is `replay_insufficient`. A verifier that does not support `approvals` MUST report `replay_insufficient`.
+
 Each request is its own sealed chain, so replay confirms that the recorded trigger justifies the decision. It does not independently prove that the earlier action took place, or that an `allow` had no earlier trigger. That needs ordered evidence across requests (S-AUD-13, planned for 1.x).
 
 ## 7. Sink neutrality + profiles
@@ -195,6 +199,7 @@ A conformant sink MUST preserve per-session ordering, exact values, chain fields
 Not a SIEM / not real-time alerting. The operator MUST configure retention duration at deploy time (DA-2). Not encryption-at-rest (§1 means no Tier-I content in the log). Detector *correctness* is proven by policy conformance, not here.
 
 ## Changelog
+- 2026-12-27 — **v1.2.0.** Approver-signed decision evidence and replay requirements.
 - 2026-12-26 — **v1.1.0.** Session-rule decisions record the deciding rule and trigger for bounded replay.
 - 2026-12-03 — v1.0.0. Released as ContextBoundary 1.0.0. §5: gateway-derived events take their authority from an agent-signed parent in the same chain (J17-4). §8: S-AUD-02, S-AUD-07, S-AUD-08/09 restated; S-AUD-13 moves to 1.x.
 - 2026-12-02 — v0.3.0. G3 minimum audit corpus and receipt verification, split resumption failures, canonical step_up, and replay codes under A04-2/4/7/8/9.
