@@ -4,7 +4,7 @@ When AI systems process data, that data moves — into prompts, embeddings, logs
 
 ContextBoundary is the egress governance specification that closes it. Deployment-agnostic, regulatory-mapped, enforceable at the network layer.
 
-Version: 1.1.0 (2026-12-05, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/context-stack-org/ContextBoundary)
+Version: 1.2.0 (2026-12-26, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/context-stack-org/ContextBoundary)
 
 ---
 
@@ -264,7 +264,7 @@ Use ContextBoundary to make the boundary visible. The decisions about what to do
 
 ---
 
-ContextBoundary 1.1.0. Licensed under Apache 2.0. Feedback welcome via GitHub Issues.
+ContextBoundary 1.2.0. Licensed under Apache 2.0. Feedback welcome via GitHub Issues.
 
 ---
 
@@ -273,3 +273,7 @@ ContextBoundary 1.1.0. Licensed under Apache 2.0. Feedback welcome via GitHub Is
 The stack's composition is stated once in this file, under [The Family](#the-family).
 
 Canonical terminology and cross-project decisions: [context-stack](https://github.com/context-stack-org/context-stack)
+
+## Release checklist
+
+- Before tagging, check that the README banner and footer match the release version and date in RELEASES.md. Search for other mentions of the previous release and update current release references. Preserve historical entries and individual document versions.
