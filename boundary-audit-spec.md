@@ -57,7 +57,7 @@ timestamp:   <RFC3339; descriptive, not the ordering key — seq is>
 
 ### 2.1 Conditional decision fields
 
-`approval` MUST be present exactly when `reason` is `session_sequence_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` stays absent on that event, because the statement names the rules.
+`approval` MUST be present exactly when `reason` is `session_sequence_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` stays absent on that event, because the statement names the rules. The timestamp of that event MUST be the time at which the implementation decided the call, also in a receipt that is completed after the response.
 
 `session_rule_id` MUST be present exactly when `reason` is `session_sequence`.
 
@@ -164,7 +164,7 @@ For an R3 event with reason `session_sequence`, the verifier MUST confirm, from 
 
 A verifier that does not support `session_rules` MUST report `replay_insufficient` for these events, not `log_policy_divergence`.
 
-For an R3 event with reason `session_sequence_approved`, the verifier MUST check the approver's signature, that the statement matches the event's session, agent, action hash and policy hash, that the decision is an approval, that the event is not later than its end time, and that each named rule exists, is `approvable` and lists the capability in `then`. A mismatch is `log_policy_divergence`. Missing evidence or a missing approver key is `replay_insufficient`. A verifier that does not support `approvals` MUST report `replay_insufficient`.
+For an R3 event with reason `session_sequence_approved`, the verifier MUST check the approver's signature, that the statement matches the event's session, agent, action hash and policy hash, that the decision is an approval, that the event is earlier than its end time, and that each named rule exists, is `approvable` and lists the capability in `then`. A mismatch is `log_policy_divergence`. Missing evidence or a missing approver key is `replay_insufficient`. A verifier that does not support `approvals` MUST report `replay_insufficient`.
 
 Each request is its own sealed chain, so replay confirms that the recorded trigger justifies the decision. It does not independently prove that the earlier action took place, or that an `allow` had no earlier trigger. That needs ordered evidence across requests (S-AUD-13, planned for 1.x).
 
