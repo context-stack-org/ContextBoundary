@@ -11,7 +11,7 @@ A ContextBoundary release pins every normative document by version, the conforma
 | `boundary-conformance-scenarios.md` | 1.4.0 | `399994f7f60ab190192b274aa67bad3f3dd3c67d443d5869bdefaa438c4ae5a5` |
 | `CONFORMANCE.md` | 1.2.0 | `fd1f85f7a4aa38d12256c057546c6ed3ae9699d6ff74f8be5dccfae1b97fee5e` |
 
-**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.4.1` at **pending release commit** passed 65/65 P-STRICT, 18/18 P-SESSION and 18/18 P-APPROVAL scenarios. The other normative documents retain their previously recorded versions.
+**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.4.1` at **1cdf2fe8296509f2290bbeb82ed0bfb4afbbf0f0** passed 65/65 P-STRICT, 18/18 P-SESSION and 18/18 P-APPROVAL scenarios. The other normative documents retain their previously recorded versions.
 
 | Gateway corpus component | SHA-256 of the CR-stripped file |
 |---|---|
