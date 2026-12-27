@@ -4,7 +4,7 @@ When AI systems process data, that data moves — into prompts, embeddings, logs
 
 ContextBoundary is the egress governance specification that closes it. Deployment-agnostic, regulatory-mapped, enforceable at the network layer.
 
-Version: 1.2.0 (2026-12-26, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/context-stack-org/ContextBoundary)
+Version: 1.3.0 (2026-12-27, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/context-stack-org/ContextBoundary)
 
 ---
 
@@ -186,7 +186,7 @@ All three are buyable outcomes. ContextBoundary makes the diagnosis legible.
 
 ## Optional session rules
 
-Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection.
+Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection. A rule marked `approvable` can be released for one exact later call by a signed decision of the approver.
 
 See [Boundary Policy Schema §3.10](boundary-policy-spec.md#310-session_rules-optional-capability) and the [P-SESSION scenarios](boundary-conformance-scenarios.md#session-rules-conditional).
 
@@ -264,7 +264,7 @@ Use ContextBoundary to make the boundary visible. The decisions about what to do
 
 ---
 
-ContextBoundary 1.2.0. Licensed under Apache 2.0. Feedback welcome via GitHub Issues.
+ContextBoundary 1.3.0. Licensed under Apache 2.0. Feedback welcome via GitHub Issues.
 
 ---
 

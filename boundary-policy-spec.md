@@ -1,7 +1,7 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.1.0 (2026-12-26) · Optional session rules (§3.10) · License: Apache 2.0 · Released as ContextBoundary 1.2.0
+Version: 1.2.0 (2026-12-27) · Optional session rules (§3.10) and approvals (§3.11) · License: Apache 2.0 · Released as ContextBoundary 1.3.0
 
 Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
 
@@ -193,6 +193,8 @@ Implementations MAY add patterns. The implementation MUST keep additions bounded
 
 `step_up` is a **terminal, audited decision**. The implementation MUST record the approval requirement and stop the action. The implementation MUST leave fulfilment out of band. Brokering (hold-and-resume) is Phase C — spec'd, not built, excluded from the stateless v0 path.
 
+**Exception.** An implementation that declares the optional `approvals` capability MAY receive the approver's decision and let a later, separate call proceed as 3.11 provides. This is not brokering: the held action stays stopped and never resumes.
+
 ```yaml
 obligation:
   approval_required: true
@@ -275,9 +277,12 @@ session_rules:
     first: [read-customer-record]
     then: [send-external-message]
     outcome: step_up          # step_up (default) | deny
+    approvable: true          # optional boolean, true only for step_up
 ```
 
 **Declaration.** The policy author MUST give each rule a unique `id`, a non-empty `first` list and a non-empty `then` list. Each entry MUST be the exact identifier of a declared capability. The policy author MAY set `outcome` to `step_up` or `deny`. The compiler MUST use `step_up` when `outcome` is absent. The compiler MUST reject a policy with a duplicate rule `id`, an empty list, an undeclared capability or any other `outcome`. An implementation that does not support `session_rules` MUST refuse to load a policy that contains it.
+
+The policy author MAY set `approvable: true` on a rule whose outcome is `step_up`. The compiler MUST reject `approvable: true` on a rule whose outcome is `deny`. When it is absent, the compiled policy MUST NOT change. The compiler MUST treat `approvable: false` as absent. An implementation that does not support `approvals` MUST refuse to load a policy that contains `approvable: true`.
 
 **Session record.** For each session, the implementation MUST keep an ordered record of the `invoke` actions it has evaluated, including resumed ones, holding at least a sequence number, the action type, the capability and the decision. The implementation MUST NOT accept this record, or any part of it, from the caller. The record MUST NOT contain payloads.
 
@@ -285,9 +290,11 @@ session_rules:
 
 **Evaluation.** The implementation MUST evaluate session rules on `invoke` actions, after R1 to R3 and any stricter session control, and only when the action would otherwise be permitted or deferred. When the action's capability is in a rule's `then` list and any capability in that rule's `first` list has already occurred in the session, the rule matches. The identity that performed the earlier action does not affect the match. Discovery is not affected.
 
-**Outcome.** On a match the implementation MUST return the rule's `outcome` with `rule_id: R3` and `reason: session_sequence`, and MUST name the matching rule in `session_rule_id`. For `step_up`, the implementation MUST include an obligation (§3.8) whose `approver_role` is the calling identity's `accountable_owner`. When several rules match, the implementation MUST apply `deny` if any matching rule has that outcome, and MUST name the first matching rule, in policy order, that has the outcome applied.
+**Outcome.** On a match the implementation MUST return the rule's `outcome` with `rule_id: R3` and `reason: session_sequence`, and MUST name the matching rule in `session_rule_id`. For `step_up`, the implementation MUST include an obligation (§3.8) whose `approver_role` is the calling identity's `accountable_owner`. When several rules match, the implementation MUST apply `deny` if any matching rule has that outcome, and MUST name the first matching rule, in policy order, that has the outcome applied. **Exception.** Where every matching rule has outcome `step_up` and a valid approval under 3.11 covers the action, the implementation MUST instead return `allow` with `rule_id: R3` and `reason: session_sequence_approved`, without `session_rule_id` and without an obligation. In every other case this paragraph applies unchanged.
 
 **Tighten only.** A session rule MUST NOT make any decision less strict. The implementation MUST NOT apply a transform to avoid a match. A resumed action MUST be evaluated against session rules at the time it resumes.
+
+An approval under 3.11 is the approver's decision, not an effect of the session rule.
 
 **Session required.** The implementation MUST NOT permit an `invoke` of a capability named in any session rule unless the action belongs to an open session. When the session identifier is missing, the implementation MUST deny with `rule_id: E1` and `reason: identity_unverified`, because the action cannot be tied to a session. When the identifier names a session that was never opened, the implementation MUST deny. This applies to `first` and `then` capabilities alike, because an unrecorded first action would hide the pair.
 
@@ -295,13 +302,33 @@ session_rules:
 
 **Limits (informative).** A session rule sees one session. It does not connect actions across sessions, sees only actions that pass through the boundary, and matches capability identifiers, not the content or subject of a call. It does not know whether both actions concerned the same customer. An operator who lets agents open their own sessions weakens it. An implementation should not be described as detecting general cumulative risk on the strength of this section.
 
+### 3.11 approvals (optional capability)
+
+An approval lets one later call proceed although a session rule matches. It does not change the decision on the call that was held.
+
+**What can be approved.** The implementation MUST accept an approval only for an `invoke` held with reason `session_sequence`, where every matching rule is `approvable` and the action would otherwise be allowed unchanged.
+
+**Binding.** An approval MUST be bound to the session, the agent, the hash of the exact action, the policy hash and every session rule that matched. The implementation MUST NOT apply it to anything else.
+
+**Approver.** The approver MUST hold the role named in the obligation and MUST sign the decision with a key registered for that role. The implementation MUST refuse a key that is registered for an agent. The agent MUST NOT be able to approve.
+
+**Informed decision.** The approver's client MUST show the full action and MUST verify that it matches the held action's hash before it signs.
+
+**Single use and expiry.** The implementation MUST use an approval at most once, and MUST NOT use it more than 15 minutes after the decision or after the session ends.
+
+**Re-evaluation.** The implementation MUST evaluate the new call from the beginning. An approval replaces only the session rules it names. A rule with outcome `deny`, or a matching rule that the approval does not name, MUST still apply. Evaluation, use of the approval and the update of the session record MUST be one atomic step.
+
+**Record.** The implementation MUST record the decision before it takes effect, and MUST record the signed decision in the audit event of the call that uses it. A permitted call then counts under 3.10 like any other.
+
+**Limits (informative).** An approval shows that a registered key was used. It does not show which person used it, or that the approver is independent of the person who opened the session.
+
 ## 4. The five canonical rules (decision order)
 
 The implementation MUST evaluate rules top-down. The implementation MUST give precedence to the first denying match. The implementation MUST close by default.
 
 1. **R1 Identity (E1/A1):** the implementation MUST deny an invocation with a missing or unverified identity, recording `rule_id: E1` and `reason: identity_unverified`. The compiler rejects a missing accountable-owner binding (§3.3). The reference gateway's internal Rego evaluator retains `R1/unbound_identity` for an unknown policy identity, but the invocation path authenticates the identity before invoking that evaluator.
 2. **R2 Discovery + source trust (E3/A4):** the implementation MUST return only capabilities where tier ≥ discover_min_tier AND source ∈ trusted_sources at discovery. At invocation the implementation MUST recheck source trust before R3. The implementation MUST deny an untrusted source with `untrusted_source` before R3 is reached. (Locks the S-R2-04 / S-R3-04 precedence — see conformance v0.2.1.)
-3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules.
+3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules and §3.11 for optional approvals.
 4. **R4 Egress (CANON):** the implementation MUST start with `p(zone)` for the calling identity's policy-bound endpoint. The caller MAY supply `crossing_egress_tier` as a tightening tag. For a supplied tier, the implementation MUST compute the effective ceiling as `min(p(endpoint.zone), p(action.crossing_egress_tier))`. The implementation MUST use the endpoint ceiling for a missing or null tag. The implementation MUST fail closed for a non-null tag outside the tier vocabulary. The implementation MUST NOT derive the ceiling from the action alone. The implementation MUST fail closed if the policy binding cannot be resolved. If `effective_p(response)` (§3.7) exceeds the effective ceiling, the implementation MUST deny with `egress_violation` unless a declared remediation transform narrows the action enough to pass (§3.9). When such a transform succeeds, the implementation MUST return `modify` with `transform_applied`. The implementation MUST record `detector_id` when a detector raised protection.
 5. **R5 Continuity (V3):** On suspension, the implementation MUST reroute to an equal-or-stricter (equal-or-higher-p) fallback. The implementation MUST deny with `undeclared_fallback` if the signal names a target not declared in policy. Otherwise, if no fallback is declared, the implementation MUST deny with `no_fallback`. If fallbacks are declared but none qualifies, the implementation MUST deny with `no_valid_fallback`.
    Authenticating the endpoint suspension signal is tracked under G2.3b and is outside this revision's scope.
@@ -396,7 +423,8 @@ In B, agent:run-l1 (T1): cannot see `read-secrets` (discover_min_tier T3 + sourc
         "description":{"type":"string"},
         "first":{"type":"array","minItems":1,"items":{"type":"string"}},
         "then":{"type":"array","minItems":1,"items":{"type":"string"}},
-        "outcome":{"enum":["step_up","deny"],"default":"step_up"}}}},
+        "outcome":{"enum":["step_up","deny"],"default":"step_up"},
+        "approvable":{"type":"boolean"}}}},
     "endpoints": {"type":"array","items":{"type":"object",
       "required":["id","continuity_class","zone"]}}
   }
@@ -404,6 +432,7 @@ In B, agent:run-l1 (T1): cannot see `read-secrets` (discover_min_tier T3 + sourc
 ```
 Validation rules:
 - The compiler MUST check unique session rule IDs and resolve `first` and `then` against declared capabilities (§3.10).
+- The compiler MUST reject `approvable: true` on a session rule with outcome `deny` and treat `approvable: false` as absent (§3.10).
 - The compiler MUST resolve every identity's `endpoint` against the declared endpoint IDs. This cross-reference is outside the abridged schema.
 - The schema admits `approve` only as the deprecated source alias (§2). The validator MUST reject a default outside the canonical `deny` and `step_up` vocabulary after source alias normalization. The validator MUST reject `step_up` without `metadata.default_approver_role`.
 - The validator MUST reject `tiers[].domain` in v0 (Q1).
@@ -421,6 +450,7 @@ Notes:
 - Q4 egress: the implementation MUST use the declared floor (§3.7). Detectors MUST NOT lower protection. The implementation MUST escalate uncertainty. General DLP is outside the scope.
 
 ## Changelog
+- 2026-12-27 — **v1.2.0.** Optional approvals for a later exact call.
 - 2026-12-26 — **v1.1.0.** Optional session rules added in §3.10.
 - 2026-12-03 — **v1.0.0.** Released as ContextBoundary 1.0.0. No requirement changed from 0.6.0.
 - 2026-12-02 — **v0.6.0.** G3: `step_up` replaces `approve` (A02-3, A04-5), with `approve` kept as a deprecated source alias; a `step_up` default holds unmatched actions under `metadata.default_approver_role` (A04-6); R5 names three denial codes (A04-3). Drafted by Hanuman, finalised by Chanakya.

@@ -2,6 +2,33 @@
 
 A ContextBoundary release pins every normative document by version, the conformance corpus, and the reference implementation that demonstrates it. A claim under `CONFORMANCE.md` names a release. Each release is identified by the git tag `vX.Y.Z` on this repository. This file records what each tag contains. Entries are added, never edited.
 
+## 1.3.0 — 2026-12-27
+
+| Document | Version | SHA-256 of the CR-stripped file |
+|---|---|---|
+| `boundary-policy-spec.md` | 1.2.0 | `1c2b94cfb29b11728750320c984439ad117884f73d729e311e86d0911f13b065` |
+| `boundary-audit-spec.md` | 1.2.0 | `dddd94f968ebe18fb6665d30d30225d79bb87c64715d71cd6bb9c1863c35faad` |
+| `boundary-conformance-scenarios.md` | 1.3.0 | `d3b2bfa9efd1c937ee448beaab2967f18927881738321234ba7bce2971879c4c` |
+| `CONFORMANCE.md` | 1.2.0 | `fd1f85f7a4aa38d12256c057546c6ed3ae9699d6ff74f8be5dccfae1b97fee5e` |
+
+**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.4.0` at `6c816a8e245fa8b7b6fd72b8a3bebfd3aac5e93c` passed 65/65 P-STRICT, 18/18 P-SESSION and 16/16 P-APPROVAL scenarios. The other normative documents retain their previously recorded versions.
+
+| Gateway corpus component | SHA-256 of the CR-stripped file |
+|---|---|
+| `test/conformance/scenarios.json` | `66537c3e20caff2161f0ec2f5de7a7af4c833ec2224feed6a1cd2adeef279a00` |
+| `test/conformance/session.mjs` | `903847c5ed5e22d03cf273dcf4225e1eb3455ae810022c6fc3b409a15710a330` |
+| `test/approvals/run.mjs` | `e2a560128425d8cc831317ecc925c7d2ba2bd150979b667a5a2892e54741687a` |
+| `test/approvals/demo.mjs` | `a7d4f9e9e49bb4e8d74041dd13ff37015a7c17f31f3544ecb7c489ce9a885a83` |
+| `test/approvals/wrapper.mjs` | `296cdd1593c09eeecdadff0c8b1e33a8b04ad6081d846ff58cfcd86a3720e0c4` |
+
+| Fixture | Gateway fixture file | SHA-256 of the CR-stripped file | Compiled policy artifact SHA-256 |
+|---|---|---|---|
+| P-STRICT | `policy/boundary-policy.yaml` | `19d1942fe5e7f7b396e2d6476b7ec6a15f0aababd5d9e792c8fdb00d04ca60fc` | `2617f27ece88c0338f6fbf06967b8a19f9a373b06c9e9ceb41df46205bba73d7` |
+| P-SESSION | `test/conformance/fixtures/p-session.yaml` | `fab2ba2a564771c58ace5537e14f65d26bb2dd6f2d9e8153cf22263a09e5130e` | `4bf50a1d135cd07cf96bee0a57b3e5982239375458e1ce5f575c92282033b2ca` |
+| P-APPROVAL | `test/conformance/fixtures/p-approval.yaml` | `58a2ab1f9f5a83c564088ae787a2eb1e28135345e1beb0658e49c225376c1e4d` | `934663d6612659063770d41465fc89d715ec04a4121febeaf1cb20a9d6773667` |
+
+The specification's `examples/p-session.yaml` and `examples/p-approval.yaml` copies match the corresponding gateway fixture hashes.
+
 ## 1.2.0 — 2026-12-26
 
 **Normative document versions**
