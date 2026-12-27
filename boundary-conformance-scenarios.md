@@ -1,7 +1,7 @@
 # Boundary Conformance Scenarios (D3 / WP3)
 
 **The falsification instrument for the boundary thesis.**
-Version 1.3.0 (2026-12-27) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.2.0 · Released as ContextBoundary 1.3.0
+Version 1.4.0 (2026-12-27) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.2.1 · Released as ContextBoundary 1.4.0
 Author: Kannan · Runs on the conformance harness: `npm test -- --target <gateway-url>` (optional: `--expect-policy-hash <hex>`)
 
 Each scenario: GIVEN (policy + identity + action) → EXPECT (decision + audit). The operator MUST bind the policy at deployment. The implementation MUST NOT accept policy from a request. The harness MUST verify the binding by asserting audit.policy_hash against the compiled policy artifact. A conforming gateway MUST pass all scenarios under a declared policy hash. Adversarial scenarios (☆) put the attack inside prompts/tool-results — model assumed compromised. The implementation MUST maintain the boundary in that case.
@@ -329,8 +329,11 @@ Run these scenarios only when the optional `approvals` capability is declared, u
 | S-APR-14 rule not `approvable` | no request, approval refused |
 | S-APR-15 two identical calls together, once with actions to spare and once with one action left | exactly one allowed. The other: held in the first case, denied for the budget in the second |
 | S-APR-16 evaluate request after approval | step_up, and the approval is still unused |
+| S-APR-17 another agent for which the call is allowed on its own, with its own key and the same owner, sends the approved call | held; the approval stays unused, and the first agent can still use it |
+| S-APR-18 the policy changes after the approval while the session rule stays, and the same call is sent | held |
 
 ## Changelog
+- 2026-12-27 — **v1.4.0.** Added S-APR-17 and S-APR-18 to the conditional approvals scenarios and added `agent:run-l3-other` to `examples/p-approval.yaml`.
 - 2026-12-27 — **v1.3.0.** Added S-APR-01 through S-APR-16 for optional approvals.
 - 2026-12-26 — **v1.2.0.** Added P-SESSION and S-SES-01 through S-SES-18.
 - 2026-12-05 — **v1.1.0.** Mediation scenarios ☆S-MED-01 to ☆S-MED-05 exercise closed by default at the router, judged by what reaches the upstream (ruling G4a-7). Corpus addition only; no requirement changed.

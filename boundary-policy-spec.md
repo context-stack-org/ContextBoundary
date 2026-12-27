@@ -1,7 +1,7 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.2.0 (2026-12-27) · Optional session rules (§3.10) and approvals (§3.11) · License: Apache 2.0 · Released as ContextBoundary 1.3.0
+Version: 1.2.1 (2026-12-27) · Optional session rules (§3.10) and approvals (§3.11) · License: Apache 2.0 · Released as ContextBoundary 1.4.0
 
 Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
 
@@ -320,7 +320,7 @@ An approval lets one later call proceed although a session rule matches. It does
 
 **Record.** The implementation MUST record the decision before it takes effect, and MUST record the signed decision in the audit event of the call that uses it. A permitted call then counts under 3.10 like any other.
 
-**Limits (informative).** An approval shows that a registered key was used. It does not show which person used it, or that the approver is independent of the person who opened the session.
+**Limits (informative).** An approval shows that a registered key was used. It does not show which person used it, or that the approver is independent of the person who opened the session. An implementation may keep a declined call blocked for the rest of the session, and may refuse a decision on a held call when the matching rules have changed since it was held. When an approval does not cover every matching rule, section 3.10 decides which rule is named: the first matching rule in policy order that has the outcome applied.
 
 ## 4. The five canonical rules (decision order)
 
