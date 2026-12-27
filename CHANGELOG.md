@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-27 — **ContextBoundary 1.4.0 changes.** Added two P-APPROVAL scenarios, for a different agent and a changed policy. Clarified the informative limits in §3.11 of policy specification 1.2.1.
+
 - 2026-12-27 — **ContextBoundary 1.3.0 changes.** Optional approvals and the P-APPROVAL corpus (16 scenarios).
 
 - 2026-12-26 — **ContextBoundary 1.2.0 changes.** Optional session rules and the P-SESSION corpus (18 scenarios). Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection.
