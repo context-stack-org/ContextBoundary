@@ -190,6 +190,12 @@ Optional session rules can hold a capability after a permitted earlier capabilit
 
 See [Boundary Policy Schema §3.10](boundary-policy-spec.md#310-session_rules-optional-capability) and the [P-SESSION scenarios](boundary-conformance-scenarios.md#session-rules-conditional).
 
+## Optional subject rules
+
+Optional subject rules can hold a declared pair of actions on the same subject within a policy window, across sessions and identities in one deployment. They compare the identifiers supplied to the tools. They do not connect different identifiers for the same person or resource or detect general cumulative risk.
+
+See [Boundary Policy Schema §3.12](boundary-policy-spec.md#312-subject_rules-optional-capability) and the [P-SUBJECT scenarios](boundary-conformance-scenarios.md#subject-rules-conditional).
+
 ## The Family
 
 ContextOps and ContextBoundary are the specification layer. contextboundary-gw, Sthala and Griha are reference implementations that apply it. The composition is defined once, in [COMPOSITION.md](https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md).
