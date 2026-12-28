@@ -15,7 +15,7 @@ A ContextBoundary release pins every normative document by version, the conforma
 
 | Gateway corpus component | SHA-256 of the CR-stripped file |
 |---|---|
-| `test/subjects/run.mjs` | `18cb06cdd66a6115a051b6805664d0f79e0697b76de17e45467d0df5369e4688` |
+| `test/subjects/run.mjs` | `f4e5ee54deac6a2035b0f7d5f880cab8ce6928eef1235657b33446654ae90006` |
 | `test/subjects/wrapper.mjs` | `e5d01c1c42217c9b21b81e53131cd66556f6d90d894d84e789836356254ed180` |
 | `test/subjects/compiler.mjs` | `4f9dd9d62cfd0f726b40149c6d1ba3c57b571c489162abb3dee0d6fbe9cea955` |
 | `test/subjects/ordering.mjs` | `a21103ff5f7112b5aca20c7dd5ad2f11d6a56d47d171653b389f375c8fe43b61` |
