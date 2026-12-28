@@ -11,7 +11,7 @@ A ContextBoundary release pins every normative document by version, the conforma
 | `boundary-conformance-scenarios.md` | 1.5.0 | `2fa9c77211a7e6c3cb2a684cbde1d5dcec1601157046330097baf70391bda540` |
 | `CONFORMANCE.md` | 1.3.0 | `4b4c98b92125a0b0adfce9da12c6e9c144776dea5360fcfe572a5c64f9f9a880` |
 
-**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.5.0` at pending release commit. P-SUBJECT adds 30 conditional scenarios. P-STRICT, P-SESSION and P-APPROVAL use the fixtures and compiled policies pinned in 1.4.0.
+**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.5.0` at 8cc73e0b9bd8f6f8db90985b3cef20eff546edde. P-SUBJECT adds 30 conditional scenarios. P-STRICT, P-SESSION and P-APPROVAL use the fixtures and compiled policies pinned in 1.4.0.
 
 | Gateway corpus component | SHA-256 of the CR-stripped file |
 |---|---|
