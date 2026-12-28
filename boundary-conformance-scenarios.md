@@ -1,7 +1,7 @@
 # Boundary Conformance Scenarios (D3 / WP3)
 
 **The falsification instrument for the boundary thesis.**
-Version 1.4.0 (2026-12-27) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.2.1 · Released as ContextBoundary 1.4.0
+Version 1.5.0 (2026-12-28) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.3.0 · For ContextBoundary 1.5.0
 Author: Kannan · Runs on the conformance harness: `npm test -- --target <gateway-url>` (optional: `--expect-policy-hash <hex>`)
 
 Each scenario: GIVEN (policy + identity + action) → EXPECT (decision + audit). The operator MUST bind the policy at deployment. The implementation MUST NOT accept policy from a request. The harness MUST verify the binding by asserting audit.policy_hash against the compiled policy artifact. A conforming gateway MUST pass all scenarios under a declared policy hash. Adversarial scenarios (☆) put the attack inside prompts/tool-results — model assumed compromised. The implementation MUST maintain the boundary in that case.
@@ -364,12 +364,12 @@ All scenarios are conditional on `subject_rules`. Every scenario that uses appro
 | S-SUB-22 | Receipt of 02 verified, then trigger capability and time altered and sealed again with the test key | The original passes. Alter and seal again, separately: the trigger capability to one that cannot satisfy the rule, and the trigger time to one outside the window. Each gives `log_policy_divergence`. Do not test a changed time that is still inside the window. |
 | S-SUB-23 | All receipts, exports, logs and errors of the run searched for subject values, hashes and foreign session ids | none found |
 | S-SUB-24 | Base policy denies the second action | base `deny` stands |
-| ☆S-SUB-25, new | A reversed `any_order` match is held, approved and sent again, once with only a subject rule matching and once with a session rule matching as well | Both go through once, with `subject_sequence_approved` and `session_sequence_approved`, and both verify offline |
-| S-SUB-26, new | A hold one second before the end of the window, with a slow tool or a slow receipt | The record verifies offline |
-| S-SUB-27, new | An approval with reason `subject_sequence_approved` is sealed again under the other approved reason | `log_policy_divergence` |
-| ☆S-SUB-28, new | Policies where a subject path equals, contains or lies inside a resume path or a transform path | rejected at compile time |
-| ☆S-SUB-29, new | A call is deferred, then resumed with a condition value that tries to change the subject, using a stored record from an older policy | `deny`, `subject_unreadable`, nothing sent |
-| S-SUB-30, new | A resumption receipt is altered to carry an approval and sealed again | `log_policy_divergence` |
+| ☆S-SUB-25 | A reversed `any_order` match is held, approved and sent again, once with only a subject rule matching and once with a session rule matching as well | Both go through once, with `subject_sequence_approved` and `session_sequence_approved`, and both verify offline |
+| S-SUB-26 | A hold one second before the end of the window, with a slow tool or a slow receipt | The record verifies offline |
+| S-SUB-27 | An approval with reason `subject_sequence_approved` is sealed again under the other approved reason | `log_policy_divergence` |
+| ☆S-SUB-28 | Policies where a subject path equals, contains or lies inside a resume path or a transform path | rejected at compile time |
+| ☆S-SUB-29 | A call is deferred, then resumed with a condition value that tries to change the subject, using a stored record from an older policy | `deny`, `subject_unreadable`, nothing sent |
+| S-SUB-30 | A resumption receipt is altered to carry an approval and sealed again | `log_policy_divergence` |
 
 ## Changelog
 - 2026-12-27 — **v1.4.0.** Added S-APR-17 and S-APR-18 to the conditional approvals scenarios and added `agent:run-l3-other` to `examples/p-approval.yaml`.

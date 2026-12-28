@@ -1,8 +1,8 @@
 # Boundary Audit Spec (D4)
 
 **The evidential half of the thesis: reconstruct what happened from logs + policy alone.**
-Version 1.2.0 (2026-12-27) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · Released as ContextBoundary 1.3.0
-Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.2.0 and boundary-conformance-scenarios.md 1.3.0.
+Version 1.3.0 (2026-12-28) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · For ContextBoundary 1.5.0
+Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.3.0 and boundary-conformance-scenarios.md 1.5.0.
 Supersedes v0.2.2. G3 aligns the receipt verifier, replay outcomes, resumption failure evidence and minimum-corpus assertions with the ratified A-04 rulings.
 
 ---
@@ -174,7 +174,7 @@ For an R3 event with reason `session_sequence_approved` or `subject_sequence_app
 
 For `subject_sequence`, `replay_inputs` MUST carry `subject_trigger`: the `subject_event_id`, capability and decision time of the earliest action that satisfies the named rule within its window, and whether it was in the same session. It MUST NOT carry the identifier of another session.
 
-For an R3 event with reason `subject_sequence`, the verifier MUST confirm, from the policy artifact, that the named rule exists, that the two capabilities satisfy it, that the trigger is not later than the event and lies within the rule's window, and that the decision equals the rule's outcome. The two capabilities satisfy a rule when the trigger's capability is in `first` and the action's capability is in `then` or, if the rule has `any_order: true`, when the trigger's capability is in `then` and the action's capability is in `first`. A mismatch is `log_policy_divergence`. Missing inputs are `replay_insufficient`. For `subject_unreadable`, `subject_record_unavailable` and a resumption with reason `subject_sequence`, the verifier MUST report `replay_insufficient`.
+For an R3 event with reason `subject_sequence`, the verifier MUST confirm, from the policy artifact, that the named rule exists, that the two capabilities satisfy it, that the trigger is not later than the event and lies within the rule's window, and that the decision equals the rule's outcome. The two capabilities satisfy a rule when the trigger's capability is in `first` and the action's capability is in `then` or, if the rule has `any_order: true`, when the trigger's capability is in `then` and the action's capability is in `first`. A mismatch is `log_policy_divergence`. Missing inputs are `replay_insufficient`. For `subject_unreadable`, `subject_record_unavailable` and a resumption with reason `subject_sequence`, the verifier MUST report `replay_insufficient`. An export can pass its integrity checks even when policy replay reports `replay_insufficient`.
 
 A `deferred.resume` event MUST NOT carry `approval`. If it does, the verifier MUST report `log_policy_divergence`.
 

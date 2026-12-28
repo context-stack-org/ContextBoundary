@@ -1,6 +1,6 @@
 # Conformance
 
-Version: 1.2.0 (2026-12-27) · Released as ContextBoundary 1.3.0
+Version: 1.3.0 (2026-12-28) · For ContextBoundary 1.5.0
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY in this document are to be interpreted as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
 

@@ -2,6 +2,33 @@
 
 A ContextBoundary release pins every normative document by version, the conformance corpus, and the reference implementation that demonstrates it. A claim under `CONFORMANCE.md` names a release. Each release is identified by the git tag `vX.Y.Z` on this repository. This file records what each tag contains. Entries are added, never edited.
 
+## 1.5.0 — 2026-12-28
+
+| Document | Version | SHA-256 of the CR-stripped file |
+|---|---|---|
+| `boundary-policy-spec.md` | 1.3.0 | `ddd64c1e974528f88bd6c2864fe6e009bf752de76404d09bd0cb4a6027b646ce` |
+| `boundary-audit-spec.md` | 1.3.0 | `5da2730922dac46234860fe15a0fe6a13a591025226308f2a767045ff30d0a23` |
+| `boundary-conformance-scenarios.md` | 1.5.0 | `2fa9c77211a7e6c3cb2a684cbde1d5dcec1601157046330097baf70391bda540` |
+| `CONFORMANCE.md` | 1.3.0 | `4b4c98b92125a0b0adfce9da12c6e9c144776dea5360fcfe572a5c64f9f9a880` |
+
+**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.5.0` at pending release commit. P-SUBJECT adds 30 conditional scenarios. P-STRICT, P-SESSION and P-APPROVAL use the fixtures and compiled policies pinned in 1.4.0.
+
+| Gateway corpus component | SHA-256 of the CR-stripped file |
+|---|---|
+| `test/subjects/run.mjs` | `18cb06cdd66a6115a051b6805664d0f79e0697b76de17e45467d0df5369e4688` |
+| `test/subjects/wrapper.mjs` | `e5d01c1c42217c9b21b81e53131cd66556f6d90d894d84e789836356254ed180` |
+| `test/subjects/compiler.mjs` | `4f9dd9d62cfd0f726b40149c6d1ba3c57b571c489162abb3dee0d6fbe9cea955` |
+| `test/subjects/ordering.mjs` | `a21103ff5f7112b5aca20c7dd5ad2f11d6a56d47d171653b389f375c8fe43b61` |
+| `test/subjects/values.mjs` | `f6837a9aedbc95ff6ce4dc9778e296b91c32936b3fcb3ea6680c22fe9565b155` |
+| `test/subjects/replay.mjs` | `52b3d7c009ee6dd746bfe918c7250ab8d8de0731487ed693f1d235c9c6a7702e` |
+| `test/subjects/guards.mjs` | `6d43ea1a4ea8c92a437e6115195c59eec28fb42a108c19837c5f57be4fdbbcff` |
+
+| Fixture | Gateway fixture file | SHA-256 of the CR-stripped file | Compiled policy artifact SHA-256 |
+|---|---|---|---|
+| P-SUBJECT | `test/conformance/fixtures/p-subject.yaml` | `4c638726b575e8c9a4ebba8a1e5ba98c41dd6c72dcf30af4449d40800c79b5e2` | `d190ebc11a2b46716b41c21448be02717385539f15d7b289f036f7190a8618c5` |
+
+The specification's `examples/p-subject.yaml` matches the gateway fixture.
+
 ## 1.4.0 — 2026-12-27
 
 | Document | Version | SHA-256 of the CR-stripped file |
