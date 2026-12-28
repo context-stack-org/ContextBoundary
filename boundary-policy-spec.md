@@ -1,7 +1,7 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.2.1 (2026-12-27) · Optional session rules (§3.10) and approvals (§3.11) · License: Apache 2.0 · Released as ContextBoundary 1.4.0
+Version: 1.3.0 (2026-12-28) · Optional session rules (§3.10), approvals (§3.11) and subject rules (§3.12) · License: Apache 2.0 · For ContextBoundary 1.5.0
 
 Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
 
@@ -56,6 +56,8 @@ egress_detectors:  # escalate-only content detectors (§3.7)
 identities:        # agents + their grants (A1, A2, A4)
 capabilities:      # tools/MCP surfaces + their requirements (E2, E3, egress)
 session_rules:     # optional ordered capability pairs (§3.10)
+subjects:          # optional subjects read from signed arguments (§3.12)
+subject_rules:     # optional capability pairs on one subject (§3.12)
 endpoints:         # upstream model/compute endpoints for continuity (V1-V3)
 audit:             # what each crossing must emit (D4)
 ```
@@ -300,7 +302,7 @@ An approval under 3.11 is the approver's decision, not an effect of the session 
 
 **Atomicity.** The implementation MUST evaluate an action against the record and append that action's result as one atomic step per session. Two simultaneous requests MUST NOT both be evaluated against a record that omits the other.
 
-**Limits (informative).** A session rule sees one session. It does not connect actions across sessions, sees only actions that pass through the boundary, and matches capability identifiers, not the content or subject of a call. It does not know whether both actions concerned the same customer. An operator who lets agents open their own sessions weakens it. An implementation should not be described as detecting general cumulative risk on the strength of this section.
+**Limits (informative).** A session rule sees one session. It does not connect actions across sessions, sees only actions that pass through the boundary, and matches capability identifiers, not the content or subject of a call. It does not know whether both actions concerned the same customer. An operator who lets agents open their own sessions weakens it. An implementation should not be described as detecting general cumulative risk on the strength of this section. Section 3.12 defines an optional rule that follows a subject across sessions.
 
 ### 3.11 approvals (optional capability)
 
@@ -322,13 +324,58 @@ An approval lets one later call proceed although a session rule matches. It does
 
 **Limits (informative).** An approval shows that a registered key was used. It does not show which person used it, or that the approver is independent of the person who opened the session. An implementation may keep a declined call blocked for the rest of the session, and may refuse a decision on a held call when the matching rules have changed since it was held. When an approval does not cover every matching rule, section 3.10 decides which rule is named: the first matching rule in policy order that has the outcome applied.
 
+### 3.12 subject_rules (optional capability)
+
+A subject rule holds an action that is permitted on its own but not within a set time of another action on the same subject, whichever session or identity performed it.
+
+```yaml
+subjects:
+  - id: user-account
+    label: user account
+    match: ascii_case_insensitive    # exact (default) | ascii_case_insensitive
+    from:
+      reset-user-password: [payload, user]
+      change-mfa-device: [payload, user]
+subject_rules:
+  - id: account-takeover-any-session
+    subject: user-account
+    first: [reset-user-password]
+    then: [change-mfa-device]
+    any_order: true                  # optional, default false
+    within_hours: 24
+    outcome: step_up                 # step_up (default) | deny
+    approvable: true                 # optional, true only for step_up
+```
+
+**Declaration.** The policy author MUST give each subject a unique `id`, a `label` and a `from` map from declared capabilities to a path in the action. The policy author MUST give each rule an `id` that is unique across `session_rules` and `subject_rules`, a declared `subject`, non-empty `first` and `then` lists of declared capabilities, and an integer `within_hours` from 1 to 720. Every capability in a rule MUST have a path in the `from` map of its subject. A subject path MUST start at `payload`, the signed arguments. The compiler MUST reject a policy that names one capability in rules for more than one subject. The rules for `outcome` and `approvable` are those of 3.10 and 3.11. The compiler MUST reject a policy that breaks any of these conditions. An implementation that does not support `subject_rules` MUST refuse to load a policy that contains it. The compiler MUST reject a policy in which the `resume_path` of a deferral rule and a subject path for the same capability are equal or one contains the other. The same applies to the `path` of any remediation transform and any subject path.
+
+**Reading the subject.** The implementation MUST read the subject from the action it evaluates, at the declared path. The value MUST be a string of 1 to 256 characters without control characters and without white space at either end, or a safe integer from −(2^53 − 1) to 2^53 − 1 inclusive, which is converted to its decimal form. With `ascii_case_insensitive`, the letters A to Z are compared as a to z. No other conversion is applied. In every other case, including a list of values, the implementation MUST deny with `rule_id: R3` and `reason: subject_unreadable`. This applies to `first` and `then` capabilities alike, because an unrecorded first action would hide the pair. On a resumption, the subject MUST be the one in the action as it was originally signed. If the resumed action would hold a different subject, the implementation MUST deny with `reason: subject_unreadable`. If a resumption would change the capability of the signed action, the implementation MUST deny with `reason: subject_unreadable`.
+
+**Subject record.** For each subject, the implementation MUST keep a record of the permitted `invoke` actions named in a rule for it, holding at least an event identifier, the capability, the time of the decision, and whether a later action comes from the same session and identity. The implementation MUST NOT accept this record from the caller. The record MUST NOT contain the subject's value or any payload. The implementation MUST identify the subject by a keyed hash. The implementation MUST delete an entry no later than 24 hours after the longest window that applies to it.
+
+**What counts.** An action counts exactly when it counts under 3.10. If the implementation cannot determine whether an action was permitted, because it stopped before completing the step, the action MUST count. A permitted action whose entry could not be completed MUST continue to count until the entry expires. Only an entry known to be for an action that was not permitted may be removed during recovery.
+
+**Evaluation.** The implementation MUST evaluate subject rules on `invoke` actions, after session rules, and only when the action would otherwise be permitted, deferred, or held only by session rules. A rule matches when the action's capability is in `then`, and an action in `first` on the same subject has counted within the last `within_hours` hours. With `any_order: true`, the rule also matches when the two lists are exchanged. Neither the session nor the identity of the earlier action affects the match. An action does not match itself. A trigger at the exact end of the window counts. When trigger times are equal, the subject record's decision order selects the earlier trigger.
+
+**Outcome.** On a match the implementation MUST return the rule's `outcome` with `rule_id: R3` and `reason: subject_sequence`, and MUST name the matching rule in `subject_rule_id`. For `step_up`, the obligation is that of 3.10. Across session rules and subject rules, the implementation MUST apply `deny` if any matching rule has that outcome. It MUST name the first matching rule that has the outcome applied, taking session rules first and then subject rules, each in policy order, and MUST use the reason that belongs to that rule.
+
+**Approval.** Section 3.11 applies to an `invoke` held with reason `subject_sequence`, other than a resumption. A resumption held by a subject rule stays held. It creates no approval request and uses no approval. The caller can send the action again as a new call. Where 3.11 refers to session rules, it includes subject rules: the approval MUST name every rule of both kinds that matched. If a valid approval covers the action and only subject rules matched, the reason of the resulting `allow` is `subject_sequence_approved`. If a session rule matched as well, it is `session_sequence_approved`.
+
+**Tighten only.** A subject rule MUST NOT make any decision less strict. The implementation MUST NOT apply a transform to avoid a match. A resumed action MUST be evaluated against subject rules at the time it resumes.
+
+**Session required.** The session requirement of 3.10 applies to every capability named in a subject rule.
+
+**Atomicity.** Of two actions on the same subject that match a rule together, the implementation MUST NOT permit both unless an approval covers one of them, however close in time they arrive. The implementation MUST NOT send an action before its decision is in both the session record and the subject record. If the subject record cannot be read or written, the implementation MUST deny with `rule_id: R3` and `reason: subject_record_unavailable`. If the implementation cannot tell whether the session decision was recorded, it MUST deny with `reason: subject_record_unavailable` and MUST NOT repeat the decision.
+
+**Limits (informative).** A subject rule compares the value it is given. If one tool uses a sign-in name and another an email address for the same person, the rule does not connect them, so tools should use one form of identifier. It sees only actions that pass through this deployment, only the pairs the policy names, and only actions on one subject at a time. A slow attacker can wait until the window has passed. A hold tells the calling agent that an earlier action took place on the same subject. Anyone who can perform the first action can cause later holds. An implementation should not be described as detecting account takeover or general cumulative risk on the strength of this section.
+
 ## 4. The five canonical rules (decision order)
 
 The implementation MUST evaluate rules top-down. The implementation MUST give precedence to the first denying match. The implementation MUST close by default.
 
 1. **R1 Identity (E1/A1):** the implementation MUST deny an invocation with a missing or unverified identity, recording `rule_id: E1` and `reason: identity_unverified`. The compiler rejects a missing accountable-owner binding (§3.3). The reference gateway's internal Rego evaluator retains `R1/unbound_identity` for an unknown policy identity, but the invocation path authenticates the identity before invoking that evaluator.
 2. **R2 Discovery + source trust (E3/A4):** the implementation MUST return only capabilities where tier ≥ discover_min_tier AND source ∈ trusted_sources at discovery. At invocation the implementation MUST recheck source trust before R3. The implementation MUST deny an untrusted source with `untrusted_source` before R3 is reached. (Locks the S-R2-04 / S-R3-04 precedence — see conformance v0.2.1.)
-3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules and §3.11 for optional approvals.
+3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules and §3.11 for optional approvals and §3.12 for optional subject rules.
 4. **R4 Egress (CANON):** the implementation MUST start with `p(zone)` for the calling identity's policy-bound endpoint. The caller MAY supply `crossing_egress_tier` as a tightening tag. For a supplied tier, the implementation MUST compute the effective ceiling as `min(p(endpoint.zone), p(action.crossing_egress_tier))`. The implementation MUST use the endpoint ceiling for a missing or null tag. The implementation MUST fail closed for a non-null tag outside the tier vocabulary. The implementation MUST NOT derive the ceiling from the action alone. The implementation MUST fail closed if the policy binding cannot be resolved. If `effective_p(response)` (§3.7) exceeds the effective ceiling, the implementation MUST deny with `egress_violation` unless a declared remediation transform narrows the action enough to pass (§3.9). When such a transform succeeds, the implementation MUST return `modify` with `transform_applied`. The implementation MUST record `detector_id` when a detector raised protection.
 5. **R5 Continuity (V3):** On suspension, the implementation MUST reroute to an equal-or-stricter (equal-or-higher-p) fallback. The implementation MUST deny with `undeclared_fallback` if the signal names a target not declared in policy. Otherwise, if no fallback is declared, the implementation MUST deny with `no_fallback`. If fallbacks are declared but none qualifies, the implementation MUST deny with `no_valid_fallback`.
    Authenticating the endpoint suspension signal is tracked under G2.3b and is outside this revision's scope.
@@ -425,12 +472,30 @@ In B, agent:run-l1 (T1): cannot see `read-secrets` (discover_min_tier T3 + sourc
         "then":{"type":"array","minItems":1,"items":{"type":"string"}},
         "outcome":{"enum":["step_up","deny"],"default":"step_up"},
         "approvable":{"type":"boolean"}}}},
+    "subjects": {"type":"array","items":{"type":"object","required":["id","label","from"],
+      "properties":{
+        "id":{"type":"string","minLength":1},
+        "label":{"type":"string","minLength":1},
+        "match":{"enum":["exact","ascii_case_insensitive"],"default":"exact"},
+        "from":{"type":"object","additionalProperties":{"type":"array","minItems":1,
+          "items":{"type":["string","integer"]}}}}}},
+    "subject_rules": {"type":"array","items":{"type":"object","required":["id","subject","first","then","within_hours"],
+      "properties":{
+        "id":{"type":"string","minLength":1},
+        "subject":{"type":"string","minLength":1},
+        "first":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "then":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "any_order":{"type":"boolean","default":false},
+        "within_hours":{"type":"integer","minimum":1,"maximum":720},
+        "outcome":{"enum":["step_up","deny"],"default":"step_up"},
+        "approvable":{"type":"boolean"}}}},
     "endpoints": {"type":"array","items":{"type":"object",
       "required":["id","continuity_class","zone"]}}
   }
 }
 ```
 Validation rules:
+- The compiler MUST validate subject declarations and subject rules, including cross-references and path overlaps (§3.12).
 - The compiler MUST check unique session rule IDs and resolve `first` and `then` against declared capabilities (§3.10).
 - The compiler MUST reject `approvable: true` on a session rule with outcome `deny` and treat `approvable: false` as absent (§3.10).
 - The compiler MUST resolve every identity's `endpoint` against the declared endpoint IDs. This cross-reference is outside the abridged schema.

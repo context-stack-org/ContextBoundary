@@ -41,3 +41,9 @@ MCP exposes or connects capabilities; ContextBoundary governs whether they are v
 ## Optional session rules
 
 Optional session rules can hold a capability after a permitted earlier capability in the same session. They match capability identifiers on actions that pass through the boundary. They do not track across sessions, inspect action content or establish whether calls concern the same customer. Operator control of session opening affects coverage. The rules address declared pairs, with no claim of general cumulative-risk detection. A rule marked `approvable` can be released for one exact later call by a signed decision of the approver.
+
+## Optional subject rules
+
+Optional subject rules can hold a declared pair of actions on the same subject within a policy window, across sessions and identities in one deployment. They compare the identifiers supplied to the tools. They do not connect different identifiers for the same person or resource or detect general cumulative risk.
+
+See [Boundary Policy Schema §3.12](boundary-policy-spec.md#312-subject_rules-optional-capability) and the [P-SUBJECT scenarios](boundary-conformance-scenarios.md#subject-rules-conditional).

@@ -1,6 +1,6 @@
 # Conformance
 
-Version: 1.2.0 (2026-12-27) · Released as ContextBoundary 1.3.0
+Version: 1.3.0 (2026-12-28) · For ContextBoundary 1.5.0
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY in this document are to be interpreted as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
 
@@ -26,7 +26,7 @@ A product MAY claim one class or both. Each claim stands alone.
 A claimant conforms to ContextBoundary *version V* in class *K* when all four hold:
 
 1. **Must-pass corpus.** It passes every must-pass scenario for class *K* in the corpus pinned by ContextBoundary release *V* (`RELEASES.md`), run against the corpus fixture policy, with the fixture files unmodified. A must-pass scenario that is red, or marked expected-failure, is a failure.
-2. **Conditional capabilities.** `modify` (policy `transforms`), `defer` (policy `defer_rules`), `session_rules` (policy §3.10), and `approvals` (policy §3.11) are optional. A claimant that declares a capability MUST pass every scenario conditional on it. A claimant that does not declare it MUST NOT be tested on those scenarios. A claimant that does not declare a capability MUST refuse to load a policy that uses it, rather than ignore those entries.
+2. **Conditional capabilities.** `modify` (policy `transforms`), `defer` (policy `defer_rules`), `session_rules` (policy §3.10), `approvals` (policy §3.11), and `subject_rules` (policy §3.12) are optional. A claimant that declares a capability MUST pass every scenario conditional on it. A claimant that does not declare it MUST NOT be tested on those scenarios. A claimant that does not declare a capability MUST refuse to load a policy that uses it, rather than ignore those entries.
 3. **Generated report.** It publishes the report the harness generates, unedited. The report MUST state the corpus version, the policy artifact hash, the claimant's name and version, the declared capabilities, the run date, and the counts by status.
 4. **Declaration.** It publishes a declaration against the checklist for release *V* (§5), marking every item. Every item marked *not applicable* MUST carry a one-line reason.
 
@@ -36,7 +36,7 @@ A declaration is a statement by the claimant. **It is not verified by this docum
 
 A conforming claimant states its claim in this form, and in no shorter form:
 
-> Conforms to ContextBoundary *V* (*class*): corpus *V* *p*/*p* must-pass[, capabilities: *transforms*, *defer_rules*, *session_rules*, *approvals*]; declared *V* checklist: *n* implemented, *m* not implemented, *a* not applicable.
+> Conforms to ContextBoundary *V* (*class*): corpus *V* *p*/*p* must-pass[, capabilities: *transforms*, *defer_rules*, *session_rules*, *approvals*, *subject_rules*]; declared *V* checklist: *n* implemented, *m* not implemented, *a* not applicable.
 
 - The corpus part and the declared part MUST appear together.
 - The claim MUST link the generated report and the declaration.
@@ -52,7 +52,7 @@ The checklist for release *V* lists every requirement classed `1.x` or `declare-
 contextboundary_declaration: "1.0.0"
 claimant: { name: "<product>", version: "<x.y.z>", class: implementation }
 corpus_report: "<URL of the generated report>"
-capabilities: [transforms, session_rules, approvals]            # or []
+capabilities: [transforms, session_rules, approvals, subject_rules]            # or []
 items:
   - id: D-001
     status: implemented               # implemented | not_implemented | not_applicable

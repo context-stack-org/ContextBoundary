@@ -1,8 +1,8 @@
 # Boundary Audit Spec (D4)
 
 **The evidential half of the thesis: reconstruct what happened from logs + policy alone.**
-Version 1.2.0 (2026-12-27) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · Released as ContextBoundary 1.3.0
-Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.2.0 and boundary-conformance-scenarios.md 1.3.0.
+Version 1.3.0 (2026-12-28) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · For ContextBoundary 1.5.0
+Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.3.0 and boundary-conformance-scenarios.md 1.5.0.
 Supersedes v0.2.2. G3 aligns the receipt verifier, replay outcomes, resumption failure evidence and minimum-corpus assertions with the ratified A-04 rulings.
 
 ---
@@ -57,9 +57,13 @@ timestamp:   <RFC3339; descriptive, not the ordering key — seq is>
 
 ### 2.1 Conditional decision fields
 
-`approval` MUST be present exactly when `reason` is `session_sequence_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` stays absent on that event, because the statement names the rules. The timestamp of that event MUST be the time at which the implementation decided the call, also in a receipt that is completed after the response.
+`approval` MUST be present exactly when `reason` is `session_sequence_approved` or `subject_sequence_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` and `subject_rule_id` stay absent on that event, because the statement names the rules. The timestamp of that event MUST be the time at which the implementation decided the call, also in a receipt that is completed after the response.
 
 `session_rule_id` MUST be present exactly when `reason` is `session_sequence`.
+
+`subject_rule_id` MUST be present exactly when `reason` is `subject_sequence`. A permitted action that enters a subject record MUST carry `subject_event_id`, a random identifier without meaning.
+
+For an event that carries `subject_rule_id` or `subject_event_id`, the timestamp MUST be the time at which the implementation decided the call, also in a receipt that is completed after the response. The subject record MUST use that same time. On one subject, the time of a later decision MUST NOT be earlier than the time of a decision already recorded.
 
 `transform_id`, `original_action_hash` and `resulting_action_hash` MUST be present exactly when `decision == modify`, and `resume_token` and `defer_reason` MUST be present exactly when `decision == defer`, subject to the exception below. Action hashes MUST be SHA-256 over the canonical action. Identifiers and reason codes MUST satisfy §1. These fields MUST NOT carry payload.
 
@@ -164,7 +168,19 @@ For an R3 event with reason `session_sequence`, the verifier MUST confirm, from 
 
 A verifier that does not support `session_rules` MUST report `replay_insufficient` for these events, not `log_policy_divergence`.
 
-For an R3 event with reason `session_sequence_approved`, the verifier MUST check the approver's signature, that the statement matches the event's session, agent, action hash and policy hash, that the decision is an approval, that the event is earlier than its end time, and that each named rule exists, is `approvable` and lists the capability in `then`. A mismatch is `log_policy_divergence`. Missing evidence or a missing approver key is `replay_insufficient`. A verifier that does not support `approvals` MUST report `replay_insufficient`.
+For an R3 event with reason `session_sequence_approved` or `subject_sequence_approved`, the verifier MUST check the approver's signature, that the statement matches the event's session, agent, action hash and policy hash, that the decision is an approval, that the event is earlier than its end time, and that each named rule exists, is `approvable` and can match the action's capability. A session rule can match a capability in its `then` list. A subject rule can match a capability in its `then` list or, if it has `any_order: true`, in its `first` list. For `session_sequence_approved`, at least one named rule MUST be a session rule. For `subject_sequence_approved`, every named rule MUST be a subject rule. A mismatch is `log_policy_divergence`. Missing evidence or a missing approver key is `replay_insufficient`. A verifier that does not support `approvals` MUST report `replay_insufficient`.
+
+### Subject rules
+
+For `subject_sequence`, `replay_inputs` MUST carry `subject_trigger`: the `subject_event_id`, capability and decision time of the earliest action that satisfies the named rule within its window, and whether it was in the same session. It MUST NOT carry the identifier of another session.
+
+For an R3 event with reason `subject_sequence`, the verifier MUST confirm, from the policy artifact, that the named rule exists, that the two capabilities satisfy it, that the trigger is not later than the event and lies within the rule's window, and that the decision equals the rule's outcome. The two capabilities satisfy a rule when the trigger's capability is in `first` and the action's capability is in `then` or, if the rule has `any_order: true`, when the trigger's capability is in `then` and the action's capability is in `first`. A mismatch is `log_policy_divergence`. Missing inputs are `replay_insufficient`. For `subject_unreadable`, `subject_record_unavailable` and a resumption with reason `subject_sequence`, the verifier MUST report `replay_insufficient`. An export can pass its integrity checks even when policy replay reports `replay_insufficient`.
+
+A `deferred.resume` event MUST NOT carry `approval`. If it does, the verifier MUST report `log_policy_divergence`.
+
+A verifier that does not support `subject_rules` MUST report `replay_insufficient` for events with reason `subject_sequence`, `subject_sequence_approved`, `subject_unreadable` or `subject_record_unavailable`, and for an approval that names a rule it does not know as a session rule.
+
+One session's record shows which earlier event the implementation relied on. It proves that the event took place only together with the other session's record, matched by `subject_event_id`. An action that counts because the implementation stopped before completing the step may have no receipt. An approval shows which rules the approver was asked about. It does not prove that each of them matched.
 
 Each request is its own sealed chain, so replay confirms that the recorded trigger justifies the decision. It does not independently prove that the earlier action took place, or that an `allow` had no earlier trigger. That needs ordered evidence across requests (S-AUD-13, planned for 1.x).
 
