@@ -283,3 +283,4 @@ Canonical terminology and cross-project decisions: [context-stack](https://githu
 ## Release checklist
 
 - Before tagging, check that the README banner and footer match the release version and date in RELEASES.md. Search for other mentions of the previous release and update current release references. Preserve historical entries and individual document versions.
+- After a release, update the version in the context-stack README, its llms.txt, and the MCP catalog.

@@ -22,8 +22,8 @@ Terminology defined in GLOSSARY.md overrides any local usage in this repo.
 - **License:** Apache 2.0
 - **Repo:** https://github.com/context-stack-org/ContextBoundary
 - **Owner:** kannan-o-kannan
-- **Status:** Active. v0.1 published.
-- **Current version:** 0.1 (not Draft — never add "Draft" to the version label)
+- **Status:** Active.
+- **Current specification release:** 1.5.0 (see `RELEASES.md`).
 
 ---
 
