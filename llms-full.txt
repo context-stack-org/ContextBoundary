@@ -72,7 +72,7 @@ Critical rule: lower tier number means higher protection. Do not invert the numb
 
 Audit Profiles are regulation-specific overlays. They do not replace the underlying regulation.
 
-v0.1 ships with the GDPR Audit Profile:
+ContextBoundary ships with the GDPR Audit Profile:
   - Lawful basis required for personal data processing.
   - Data subject rights: access, erasure, portability, objection.
   - Controller / processor distinction enforced at zone boundary.

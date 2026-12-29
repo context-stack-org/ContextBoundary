@@ -248,8 +248,7 @@ contextboundary/
 │   ├── demonstration-guide.md
 │   ├── cloud-act-contract-checklist.md
 │   ├── stakeholder-playbook.md
-│   ├── executive-readout-template.md
-│   └── case-study-decision-without-a-receipt.md
+│   └── executive-readout-template.md
 ├── patterns/                          # Adoption and implementation patterns
 │   ├── README.md
 │   ├── runtime-boundary.md

@@ -9,6 +9,12 @@ the shape, so that two firms running the same engagement produce comparable resu
 
 > Claim limits for all consulting material are in [README.md](README.md). Read them before client use.
 
+## Start with one workflow
+
+Use the [90-minute check](https://context-stack.org/docs/plan-a-trial#start-with-one-90-minute-check)
+to decide whether one AI workflow needs a larger engagement. The three shapes below apply
+when you need a wider review and meet the entry criteria.
+
 ## Entry criteria
 
 Run any shape only when all three hold:
@@ -66,10 +72,10 @@ Shape 3 runs inside week 2. If Shape 1 was delivered separately, credit its 3 pd
 | Purpose | Show enforcement outside the model, reproducible, leaving evidence — exactly as the [Demonstration Guide](demonstration-guide.md) sets out. |
 | Duration | Half a day. |
 | Effort | ~1 pd, including the same-day rehearsal the guide makes mandatory. |
-| Team | One presenter who has run the suite green that day. |
+| Team | One presenter who has run the suites green that day, with Node.js 22.19.0 or later, OPA, and the two local test values from the guide. |
 | Client supplies | Architects and security staff. Not executives — the guide says why. |
 | Delivered | Nothing written. Optionally the receipt from that session, labelled as an example run with ephemeral keys. |
-| Done when | Twenty-two scenarios green in the room, one denial shown, one receipt opened. |
+| Done when | All 131 written scenarios passed in rehearsal. In the room, show one denial, a held request and its approval for one exact call, a pair across agents and sessions, and one receipt. |
 | Out of scope | Client data. Anything that implies the client is buying something. |
 
 ## Using these in a proposal

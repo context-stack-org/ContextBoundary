@@ -35,7 +35,7 @@ This package was first written before the reference gateway existed. The materia
 
 **You can now demonstrate the control, not only assess the gap.**
 
-`contextboundary-gw` runs from a clean clone in about ten minutes and executes 22 conformance scenarios against a live local gateway. Every decision it emits carries a sealed, tamper-evident receipt bound to a hash of the exact compiled policy that produced it. A client can watch a denial happen and then inspect the evidence for why.
+`contextboundary-gw` v2.5.0 passes 131 written scenarios against a local gateway. The three commands run 65 core plus 18 session, 18 approval, and 30 subject scenarios. Set up Node.js 22.19.0 or later, OPA, and the two local test values described in the guide. A client can watch a denial, a held request, or an approval for one exact call, then inspect the sealed receipt for the audited decision.
 
 That changes phases 2 and 5 of the lifecycle below: current-state assessment gains a working reference for what "enforced" looks like, and the remediation roadmap can point at something runnable rather than a diagram. See the [Demonstration Guide](demonstration-guide.md).
 
@@ -74,7 +74,6 @@ A full Boundary Assessment has six phases:
 - [CLOUD Act Contract Checklist](cloud-act-contract-checklist.md) - vendor contract review prompts for data residency, legal sovereignty, telemetry, retention, and subprocessors.
 - [Stakeholder Playbook](stakeholder-playbook.md) - approval gates and stakeholder responsibilities by Egress Tier and Boundary Zone.
 - [Executive Readout Template](executive-readout-template.md) - board-level summary structure.
-- [Case Study: A Decision Without a Receipt](case-study-decision-without-a-receipt.md) - a documented incident showing what a decision costs when it carries no evidence.
 
 ## Questions from practitioners
 

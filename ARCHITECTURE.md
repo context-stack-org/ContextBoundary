@@ -62,7 +62,7 @@ See [tier-classification.md](tier-classification.md) for the full routing rules,
 
 Audit Profiles overlay jurisdiction-specific obligations onto the five-zone model. They do not replace the underlying regulation. They translate regulatory constraints into boundary constraints, metadata requirements, and evidence requirements.
 
-v0.1 ships GDPR as the reference Audit Profile. Additional profiles will be added in future versions as the framework matures and field validation informs scope.
+ContextBoundary ships GDPR as the reference Audit Profile. Additional profiles will be added in future versions as the framework matures and field validation informs scope.
 
 ---
 
@@ -77,4 +77,4 @@ See [contextops-mapping.md](contextops-mapping.md) for the full connector spec.
 
 ---
 
-*ContextBoundary v0.1 — Apache 2.0*
+*ContextBoundary — Apache 2.0*
