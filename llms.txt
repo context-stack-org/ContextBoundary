@@ -8,7 +8,7 @@ ContextOps and ContextBoundary are the specification layer. contextboundary-gw, 
 
 The composition is defined once, in COMPOSITION.md: https://github.com/context-stack-org/context-stack/blob/main/COMPOSITION.md
 
-License: Apache 2.0. Status: v0.1 active.
+License: Apache 2.0. Current specification release: 1.5.0.
 
 Positioning: ContextBoundary is a policy boundary for AI agents. It governs what agents can discover, invoke, escalate, and egress. It is an AARM-aligned strict-determinism profile: all Core requirements (R1–R6) are implemented and CI-verified; independent conformance review has not yet been undertaken (AARM v1.0, Cloud Security Alliance, arXiv:2602.09433; Protocol Gateway architecture). R7 is a designed deterministic divergence using envelope-drift counting, and R8 OpenTelemetry export is implemented. The reference gateway implements all five decisions and third-party-verifiable receipts from a clean clone; production deployment remains pending. ContextBoundary extends AARM in the areas it leaves open: Egress Tiers, vendor/jurisdiction zones, and vendor continuity. No AARM approval claim is made; production operation and independent CSA TWG evidence review remain required before any AARM conformance claim.
 
