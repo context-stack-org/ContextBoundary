@@ -51,7 +51,7 @@ The D-04 pivot is now implemented rather than merely a documentation reframe. Eg
 | v2.0.0 (2026-12-03) | `tools/call` responses are classified under R4 before release; `step_up` replaces `approve` on the wire | Before v2.0.0, T3 coverage applied only to egress actions submitted to `boundary/evaluate`, not to live tool responses |
 | v2.1.0 (2026-12-05) | The router is closed by default: batches rejected, ungoverned methods refused, header and body must agree, pass-through re-serialized | **R1 is complete from v2.1.0.** Before it, requests outside the governed methods reached the upstream without interception |
 
-All three were found by this project's own review and fixed before any known deployment. Each is recorded in the gateway's `SECURITY.md` and in the public error ledger. The 2026-07-26 status statement was accurate about the mechanisms it named, and wrong about how complete they were.
+All three were found by this project's own review and fixed before any known deployment. Each is recorded in the gateway's `SECURITY.md`. The 2026-07-26 status statement was accurate about the mechanisms it named, and wrong about how complete they were.
 
 **Scope of the status.** R2 and R3 are implemented by the gateway's intent-envelope subsystem, which ContextBoundary 1.0 does not specify (README, "Normative status of each document"). The R1–R6 status is a property of the reference gateway, not of the ContextBoundary specification. A second implementation that conforms to ContextBoundary 1.0 is not thereby AARM-aligned, and the reverse holds too (`CONFORMANCE.md` §6).
 
