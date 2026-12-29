@@ -48,7 +48,7 @@ Anchoring the framework to a specific deployment model (cloud-only, on-prem-only
 
 Different regulations define data categories differently. GDPR special category data, DPDP sensitive personal data, and HIPAA PHI are not identical sets. The framework does not attempt to unify these definitions.
 
-Instead, Audit Profiles overlay each regulation's specific requirements onto the five-zone canonical diagram. The intersection of the Egress Tier, the jurisdiction, and the vendor zone is the complete picture. v0.1 ships the GDPR Audit Profile as the reference implementation.
+Instead, Audit Profiles overlay each regulation's specific requirements onto the five-zone canonical diagram. The intersection of the Egress Tier, the jurisdiction, and the vendor zone is the complete picture. ContextBoundary ships the GDPR Audit Profile as the reference implementation.
 
 ---
 

@@ -29,3 +29,7 @@ https://github.com/context-stack-org/context-stack/blob/main/GLOSSARY.md
 Before making any cross-project decision, check:
 
 https://github.com/context-stack-org/context-stack/blob/main/DECISIONS.md
+
+## Setup and checks
+
+No dependencies are needed to read or edit the Markdown. Use `git diff --check` before committing. This repository has no native test suite.

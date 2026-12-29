@@ -89,7 +89,7 @@ Do NOT anchor ContextBoundary language to:
 
 ## Regulatory Coverage
 
-v0.1 ships with the GDPR Audit Profile. Additional profiles will be added in future versions as the framework matures and field validation informs scope.
+ContextBoundary ships with the GDPR Audit Profile. Additional profiles will be added in future versions as the framework matures and field validation informs scope.
 
 ---
 
@@ -177,4 +177,4 @@ Single-topic commits. Descriptive message with bullet breakdown.
 
 ---
 
-*ContextBoundary v0.1 · Apache 2.0*
+*ContextBoundary · Apache 2.0*

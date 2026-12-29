@@ -133,7 +133,7 @@ Silent crossings — data flowing between zones without a named instrument — a
 
 An Audit Profile is a regulation-specific overlay on the canonical boundary diagram. Each profile constrains specific zones and crossings, defines required asset metadata, and lists evidence required for regulator audit.
 
-v0.1 ships the GDPR Audit Profile as the reference implementation. Additional profiles will be added in future versions as the framework matures and field validation informs scope.
+ContextBoundary ships the GDPR Audit Profile as the reference implementation. Additional profiles will be added in future versions as the framework matures and field validation informs scope.
 
 Each Audit Profile answers:
 
@@ -153,7 +153,7 @@ The Endpoint Atlas is a registry of specific AI services, models, and infrastruc
 
 The Atlas answers: when we send data to this specific vendor or service, which zone does it enter, which Egress Tier applies, and which contract type must be in place?
 
-v0.1 ships a starter set of vendor entries. The Atlas is designed to be extended by adopters for their specific vendor portfolios.
+ContextBoundary ships a starter set of vendor entries. The Atlas is designed to be extended by adopters for their specific vendor portfolios.
 
 ## Adoption Path
 

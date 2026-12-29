@@ -24,16 +24,27 @@ Run it yourself first, on the machine you will present from. Do not demonstrate 
 git clone https://github.com/context-stack-org/contextboundary-gw
 cd contextboundary-gw
 npm ci
+export TEST_AUDIT_SEAL_KEY='local-test-value'
+export TEST_INTENT_ENVELOPE_BOOTSTRAP_KEY='local-owner-bootstrap-value'
 npm run test:conformance
+npm run test:approvals
+npm run test:subject-rules
 ```
 
-You need Node and OPA available. Expect 22 scenarios green, in roughly ten minutes end to end including the clone.
+Use Node.js 22.19.0 or later and OPA on your PATH. On Windows, use `npm.cmd` and set the two values in PowerShell:
+
+```powershell
+$env:TEST_AUDIT_SEAL_KEY = 'local-test-value'
+$env:TEST_INTENT_ENVELOPE_BOOTSTRAP_KEY = 'local-owner-bootstrap-value'
+```
+
+Gateway v2.5.0 passes 131 written scenarios: 83 from conformance (65 core and 18 one-session), 18 approval, and 30 subject. Use disposable test values and the shipped synthetic scenarios.
 
 **If it does not pass, do not present it.** Report the failure rather than narrating around it — an unexplained red in front of a client costs more than a cancelled demo.
 
 ## Running the demonstration
 
-**1. Show the suite pass.** Twenty-two scenarios, five of them adversarial — the attack is placed inside prompts and tool results, on the assumption that the model is already compromised and the boundary must hold anyway. That framing usually lands harder than the number.
+**1. Show the suite pass.** All 131 written scenarios pass. The test catalog identifies 25 attack scenarios. The tests ask what the gateway does even when the AI can be fooled.
 
 **2. Show a denial.** Pick a scenario where an agent attempts an egress its tier does not permit. The useful part is not that it was denied; it is that nothing consulted a model to decide.
 
@@ -43,7 +54,9 @@ You need Node and OPA available. Expect 22 scenarios green, in roughly ten minut
 
 Most clients have no answer. That silence is the engagement.
 
-**4. Connect it to their own gap list.** Return to whichever assessment category scored lowest and describe what the equivalent evidence would look like in their estate. Do not promise it; describe it.
+**4. Show hold and approve.** Run `npm run demo:approvals` to show a request held and approved for one exact call. Run `npm run demo:subject-rules` to show a pair on the same subject across agents and sessions.
+
+**5. Connect it to their own gap list.** Return to whichever assessment category scored lowest and describe what the equivalent evidence would look like in their estate. Do not promise it; describe it.
 
 ## What to say when asked "can we just use this?"
 

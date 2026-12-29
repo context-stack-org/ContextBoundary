@@ -14,6 +14,8 @@ Positioning: ContextBoundary is a policy boundary for AI agents. It governs what
 
 MCP exposes or connects capabilities; ContextBoundary governs whether they are visible, callable, approval-required, denied, or egress-constrained. It can filter MCP discovery, exposed schemas, invocation permissions, approval requirements, denial outcomes, and audit events without replacing MCP.
 
+Optional subject rules can hold a risky pair of actions on the same user, account or supplier, across different agents and sessions. See [Optional subject rules](https://github.com/context-stack-org/ContextBoundary#optional-subject-rules).
+
 ## Core
 
 - [FRAMEWORK.md](https://github.com/context-stack-org/ContextBoundary/blob/main/FRAMEWORK.md): Core framework specification
