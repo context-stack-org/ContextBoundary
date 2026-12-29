@@ -1,10 +1,14 @@
 # ContextBoundary
 
+Current version: [1.5.0](RELEASES.md#150--2026-12-28), released 28 Dec 2026. Official home: https://github.com/context-stack-org. Latest versions of all parts: https://context-stack.org/llms.txt
+
 When AI systems process data, that data moves — into prompts, embeddings, logs, vendor infrastructure. Most organisations have no governing policy for where it is permitted to go. That gap is a compliance failure waiting to happen.
 
 ContextBoundary is the egress governance specification that closes it. Deployment-agnostic, regulatory-mapped, enforceable at the network layer.
 
 Version: 1.5.0 (2026-12-28, [`RELEASES.md`](./RELEASES.md)) · License: Apache 2.0 · [Not the DDD term, UIKit API, or video alignment research](https://github.com/context-stack-org/ContextBoundary)
+
+Optional subject rules can hold a risky pair of actions on the same user, account or supplier, across different agents and sessions. See [Optional subject rules](#optional-subject-rules).
 
 ---
 
