@@ -25,7 +25,7 @@ identities:
       - key_id: agent:run-l1-ed25519-v1
         public_jwk: { kty: OKP, crv: Ed25519, x: 11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURA }
   - id: agent:run-l3-other
-    accountable_owner: role:run-lead-apac
+    accountable_owner: role:run-lead-other
     autonomy_tier: T3
     trusted_sources: [mcp:self]
     endpoint: primary
@@ -42,6 +42,7 @@ capabilities:
   - { id: view-status, source: 'mcp:self', required_tier: T3, discover_min_tier: T1, egress_tier: II, requires_approval: false }
   - { id: send-first-mail, description: Send a fixture mail message, source: 'mcp:self', required_tier: T3, discover_min_tier: T1, egress_tier: II, requires_approval: false }
   - { id: send-other-mail, description: Send another fixture mail message, source: 'mcp:self', required_tier: T3, discover_min_tier: T1, egress_tier: II, requires_approval: false }
+  - { id: grant-admin-rights, description: Grant a fixture administrator role, source: 'mcp:self', required_tier: T3, discover_min_tier: T1, egress_tier: II, requires_approval: false }
 endpoints:
   - { id: primary, continuity_class: domestic, zone: II, fallbacks: [] }
 audit: { emit: [], sink: analytics-engine }
@@ -69,6 +70,10 @@ session_rules:
     first: [read-customer-record]
     then: [apply-change]
     outcome: deny
+  - id: mail-after-suppression
+    first: [suppress-alert]
+    then: [send-first-mail]
+    approvable: true
 remediation:
   transforms: []
   rules: []
@@ -80,6 +85,18 @@ remediation:
       resume_condition: queue-ready
       resume_path: [payload, ready]
 
+    - id: wait-for-first-mail
+      action_type: invoke
+      capability: send-first-mail
+      when: { path: [payload, ready], equals: false }
+      resume_condition: first-mail-ready
+      resume_path: [payload, ready]
+    - id: wait-for-reset
+      action_type: invoke
+      capability: reset-user-password
+      when: { path: [payload, ready], equals: false }
+      resume_condition: reset-ready
+      resume_path: [payload, ready]
 subjects:
   - id: account
     label: user account
@@ -95,6 +112,10 @@ subjects:
       send-other-mail: [payload, to]
     must_be_absent:
       send-first-mail: [[payload, cc], [payload, bcc]]
+  - id: alternate-recipient
+    label: other address
+    from:
+      send-first-mail: [payload, other]
 subject_rules:
   - id: same-account-change
     subject: account
@@ -121,3 +142,6 @@ approval_rules:
   - id: ask-for-other-mail
     when: always
     capabilities: [send-other-mail]
+  - id: ask-for-admin
+    when: always
+    capabilities: [grant-admin-rights]
