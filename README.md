@@ -44,7 +44,7 @@ A reader building software should start at `boundary-policy-spec.md`. A reader g
 
 See also the scope of automatic enforcement in `FRAMEWORK.md`: the reference mechanism classifies response payloads, not outbound request content.
 
-**Out of scope: the intent-envelope subsystem.** The declared-intent envelopes behind AARM R2/R3 are implemented and tested in `contextboundary-gw`, but no document in this repository specifies their format, issuance, amendment or expiry. They are not a ContextBoundary requirement, and they are out of scope for ContextBoundary 1.0: conforming to ContextBoundary neither requires nor implies them. `boundary-audit-spec.md` §3 already records the gateway's `envelope.amend` event as a divergence on the same grounds. They come into scope only when a normative envelope specification is written and ratified.
+**Out of scope: the intent-envelope subsystem.** The declared-intent envelopes behind AARM R2/R3 are implemented and tested in `contextboundary-gw`, but no document in this repository specifies their format, issuance, amendment or expiry. They are not a ContextBoundary requirement, and they are out of scope for ContextBoundary 1.0: conforming to ContextBoundary neither requires nor implies them. `boundary-audit-spec.md` §3 already records the gateway's `envelope.amend` event as a divergence on the same grounds. They come into scope only when a normative envelope specification is written and ratified. The optional proposed §3.13 specifies only how a target list narrows authorization in an owner-declared envelope. The rest of the envelope lifecycle remains outside Core 1.0.
 
 It is the technical-layer companion to [**ContextOps**](https://github.com/context-stack-org/ContextOps) (organisational governance) and is consumed by [**Sthala**](https://github.com/context-stack-org/Sthala) (reference implementation for governed runtime placement).
 
@@ -199,6 +199,10 @@ See [Boundary Policy Schema §3.10](boundary-policy-spec.md#310-session_rules-op
 Optional subject rules can hold a declared pair of actions on the same subject within a policy window, across sessions and identities in one deployment. They compare the identifiers supplied to the tools. They do not connect different identifiers for the same person or resource or detect general cumulative risk.
 
 See [Boundary Policy Schema §3.12](boundary-policy-spec.md#312-subject_rules-optional-capability) and the [P-SUBJECT scenarios](boundary-conformance-scenarios.md#subject-rules-conditional).
+
+## Optional step approvals
+
+Policies can hold a marked invocation, a new target, or an explicitly approvable target outside the job card. The approver checks the exact call before signing. Known targets are scoped to the tool and accountable role. For one approval per call use `always`. See [Boundary Policy Schema §3.13](boundary-policy-spec.md#313-approval_rules-optional-capability) and the [P-STEP scenarios](boundary-conformance-scenarios.md#step-approvals-conditional).
 
 ## The Family
 

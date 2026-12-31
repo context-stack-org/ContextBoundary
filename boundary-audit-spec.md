@@ -57,7 +57,7 @@ timestamp:   <RFC3339; descriptive, not the ordering key — seq is>
 
 ### 2.1 Conditional decision fields
 
-`approval` MUST be present exactly when `reason` is `session_sequence_approved` or `subject_sequence_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` and `subject_rule_id` stay absent on that event, because the statement names the rules. The timestamp of that event MUST be the time at which the implementation decided the call, also in a receipt that is completed after the response.
+`approval` MUST be present exactly when `reason` is `session_sequence_approved`, `subject_sequence_approved`, or `step_approved`. It holds the approver's signed statement: identifiers, hashes, timestamps, the decision and the signature. It MUST NOT contain arguments. `session_rule_id` and `subject_rule_id` stay absent on that event, because the statement names the rules. The timestamp of that event MUST be the time at which the implementation decided the call, also in a receipt that is completed after the response.
 
 `session_rule_id` MUST be present exactly when `reason` is `session_sequence`.
 
@@ -183,6 +183,16 @@ A verifier that does not support `subject_rules` MUST report `replay_insufficien
 One session's record shows which earlier event the implementation relied on. It proves that the event took place only together with the other session's record, matched by `subject_event_id`. An action that counts because the implementation stopped before completing the step may have no receipt. An approval shows which rules the approver was asked about. It does not prove that each of them matched.
 
 Each request is its own sealed chain, so replay confirms that the recorded trigger justifies the decision. It does not independently prove that the earlier action took place, or that an `allow` had no earlier trigger. That needs ordered evidence across requests (S-AUD-13, planned for 1.x).
+
+### Step approvals and target lists
+
+For a hold whose first deciding rule is an approval rule, the event MUST carry `approval_rule_id` and reason `step_approval`, `new_target` or `off_card_target`. A target denied by the card MUST carry R3 and `envelope_violation:target`. When opening a session with a target list, a receipt may include a keyed commitment to the list. It MUST NOT include the plain target list or per-target values.
+
+For these decisions, or where rules and card checks were applied before an allow, `replay_inputs.step_evidence` carries the capability, the ordered matching rule IDs and, if evaluated, the card classification. The verifier MUST resolve all reported rules against the recorded policy, confirm order and capability scope, and check the deciding rule and approval binding. This evidence records the gateway's classifications. Replay does not reconstruct target values or independently establish a prior decision on that target.
+
+For an approval that covers one or more §3.13 rules, a verifier MUST compare the signed rule IDs with the complete recorded list, check that the approver signature covers the exact action and emit the appropriate approved reason. A mixed match may use the legacy approval reason for its first applicable rule kind as defined in §3.13. The older rules for approvals without §3.13 matches remain applicable.
+
+If the approval was spent and the action could not be sent because the knowledge record could not be completed, the event is a denial with `approval_spent_not_sent` and a signed `spent_approval` statement. The verifier MUST bind it to the exact action and original approval decision. An export MUST count it as consumed and MUST NOT present it as a forwarded action.
 
 ## 7. Sink neutrality + profiles
 
