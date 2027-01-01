@@ -1,7 +1,7 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.3.0 (2026-12-28) · Optional session rules (§3.10), approvals (§3.11) and subject rules (§3.12) · License: Apache 2.0 · For ContextBoundary 1.5.0
+Version: 1.4.0 (2027-01-01) · Optional session rules (§3.10), approvals (§3.11), subject rules (§3.12) and step approvals (§3.13) · License: Apache 2.0 · For ContextBoundary 1.6.0
 
 Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
 
@@ -58,6 +58,7 @@ capabilities:      # tools/MCP surfaces + their requirements (E2, E3, egress)
 session_rules:     # optional ordered capability pairs (§3.10)
 subjects:          # optional subjects read from signed arguments (§3.12)
 subject_rules:     # optional capability pairs on one subject (§3.12)
+approval_rules:    # optional step and target holds (§3.13)
 endpoints:         # upstream model/compute endpoints for continuity (V1-V3)
 audit:             # what each crossing must emit (D4)
 ```
@@ -369,13 +370,59 @@ subject_rules:
 
 **Limits (informative).** A subject rule compares the value it is given. If one tool uses a sign-in name and another an email address for the same person, the rule does not connect them, so tools should use one form of identifier. It sees only actions that pass through this deployment, only the pairs the policy names, and only actions on one subject at a time. A slow attacker can wait until the window has passed. A hold tells the calling agent that an earlier action took place on the same subject. Anyone who can perform the first action can cause later holds. An implementation should not be described as detecting account takeover or general cumulative risk on the strength of this section.
 
+### 3.13 approval_rules (optional capability)
+
+An approval rule holds an action that is permitted on its own, because the policy wants a person to decide on this step, on a target that is new, or on a target outside the envelope.
+
+```yaml
+subjects:
+  - id: mail-address
+    label: mail address
+    match: ascii_case_insensitive
+    from:
+      send-email: [payload, to]
+    must_be_absent:                    # optional
+      send-email: [[payload, cc], [payload, bcc]]
+approval_rules:
+  - id: new-sign-in-phone
+    when: always
+    capabilities: [change-mfa-device]
+  - id: first-mail
+    when: new_target
+    capabilities: [send-email]
+    subject: mail-address
+    known_for_days: 90                 # optional, 1 to 365, default 90
+```
+
+**Declaration.** The policy author MUST give each rule an `id` that is unique across `session_rules`, `subject_rules` and `approval_rules`, a non-empty `capabilities` list of declared capabilities, and a `when` of `always`, `new_target` or `off_card_target`. For `new_target` and `off_card_target` the policy author MUST name a declared `subject` that has a path for every listed capability. For `always` the policy author MUST NOT set `subject` or `known_for_days`. `known_for_days` is allowed only for `new_target`. The compiler MUST reject a policy in which one capability is used with more than one subject across `subject_rules` and `approval_rules`. The compiler MUST reject a policy that breaks any of these conditions. An implementation that does not support `approval_rules` MUST refuse to load a policy that contains it. Every approval rule needs the `approvals` capability of 3.11. An empty `approval_rules` list follows the empty `subject_rules` convention and MUST have a `subjects` list. A policy without the new block and an envelope without targets MUST preserve the compiled artifact and hash, decisions and operator text of the previous format.
+
+**Reading the target.** The rules of 3.12 for reading a subject apply, including the denial when it cannot be read. Paths in `must_be_absent` follow the same declaration rules as paths in `from`. Every read of the subject for that capability MUST check those paths. The only accepted values at those paths are a missing key, null, the empty string or the empty list. A string containing a space, zero, false, an empty object or a list containing an empty item MUST result in `deny`, with `rule_id: R3` and `reason: subject_unreadable`. This section's target checks MUST also deny a value containing a Unicode format character (category Cf) with the same reason. A format character in a target declared on the card MUST cause the envelope to be refused. A capability using only §3.12 keeps that section's existing character rules.
+
+**Targets in the envelope.** The accountable owner MAY list targets in the intent envelope, for a capability and a subject. The implementation MUST refuse an envelope that lists a target for a capability that the envelope does not authorize, for an undeclared subject, for a subject without a path for that capability, or with an empty list or a value that 3.12 would not accept. Use `authorized.targets` for these entries. Each key is a capability identifier and its value contains a `subject` identifier and a `values` list. If a subject rule or approval rule uses a subject for that capability, the envelope MUST use that subject. The implementation MUST refuse inconsistent subjects. After opening the session, the implementation MUST keep only keyed target identifiers or commitments to them in the envelope and session state. Histories, exports and logs MUST omit the plain target values. When the envelope lists targets for a capability, the implementation MUST deny an `invoke` of it whose target is not listed, with `rule_id: R3` and `reason: envelope_violation:target`. The target violation is a denial even if `amendment_policy: approval_required`. **Exception.** An `off_card_target` rule can match when the action would otherwise be permitted, deferred or held only by session or subject rules, including when that amendment policy is set. The same exception can hold an otherwise transformed action, without an approval request. When the envelope lists no target for a capability, this paragraph does not apply to it.
+
+**Known target.** A target becomes known only when a signed approval under §3.11 is used to permit an action and the approval names a matching `new_target` rule. The record is scoped to the same capability, the same target and the same `accountable_owner`. An approval that only names other rules MUST NOT create or renew the entry. A listed target and an action permitted without approval also leave the entry unchanged. The implementation MUST use the current policy's `known_for_days` for the comparison. The exact end of the window counts. Once deleted, an entry MUST NOT be restored by a policy change. The implementation MUST identify the target by a keyed hash, MUST NOT accept this fact from the caller, and MUST delete the entry no later than 24 hours after it stops being valid.
+
+**Evaluation.** The implementation MUST evaluate approval rules on `invoke` actions, after subject rules, and only when the action would otherwise be permitted, deferred, transformed, or held only by session or subject rules. An `always` rule matches when it lists the action's capability. A `new_target` rule matches when it lists the capability and the target is not known. An `off_card_target` rule matches when it lists the capability, the envelope lists targets for it, and the target is not among them.
+
+**Outcome.** On a match the implementation MUST return `step_up` with `rule_id: R3`, name the rule in `approval_rule_id`, and use the reason `step_approval`, `new_target` or `off_card_target`. The obligation is that of 3.10. When rules of several kinds match, the implementation MUST name the first one, taking session rules, subject rules and approval rules in this order, each in policy order. A `deny` of any kind goes first.
+
+**Approval.** Section 3.11 applies. The approval MUST name every rule of every kind that matched. If only approval rules matched, the reason of the resulting `allow` is `step_approved`. If rules of another kind matched as well, the reason is the one that 3.12 gives. Where the action would otherwise be deferred or transformed, the implementation MUST hold it and MUST NOT create an approval request. An incomplete invoke held under this section MUST NOT receive a resume token. It may be sent again as a new call when complete. A resumption held by an approval rule stays held and creates no approval request.
+
+**Tighten only.** Compared with the same policy and envelope without approval rules and without targets, no decision becomes less strict.
+
+**Session required, atomicity.** The requirements of 3.12 apply. If the record of known targets cannot be read or written, the implementation MUST deny with `rule_id: R3` and `reason: subject_record_unavailable`. If writing knowledge fails after the approval was used, the implementation MUST keep the approval spent, MUST NOT send the action, and MUST tell the agent that the approval was spent and the call was not sent.
+
+**Approver display.** After checking the signed action hash, the client MUST show the tool and its policy description, the target label and exact value from the call, and whether it is new, last approved, or outside the job card where that status applies. The client MUST mark each non-ASCII character with its code point, retaining the spelling in the signed arguments. It MUST show one line for each matching rule, decision time remaining, and card actions remaining. Show the complete call arguments after these items. Show technical identifiers last, under a separate heading. The agent MUST NOT be shown the card's list or the known-target record.
+
+**Limits (informative).** The rule compares the value at one path. A target in another field, in the text or behind a link is not seen unless the tool is described so. Two spellings of one address are two targets. One approval for a new target opens that target for this tool until the window closes, for all agents with the same accountable role and with any content. Use `always` for one approval per call. A second recipient in a field the policy does not name is outside the comparison. Known says a person approved the target once. It says nothing about whether the next content is harmless. An implementation should not be described as preventing data leaks or fraud on the strength of this section.
+
 ## 4. The five canonical rules (decision order)
 
 The implementation MUST evaluate rules top-down. The implementation MUST give precedence to the first denying match. The implementation MUST close by default.
 
 1. **R1 Identity (E1/A1):** the implementation MUST deny an invocation with a missing or unverified identity, recording `rule_id: E1` and `reason: identity_unverified`. The compiler rejects a missing accountable-owner binding (§3.3). The reference gateway's internal Rego evaluator retains `R1/unbound_identity` for an unknown policy identity, but the invocation path authenticates the identity before invoking that evaluator.
 2. **R2 Discovery + source trust (E3/A4):** the implementation MUST return only capabilities where tier ≥ discover_min_tier AND source ∈ trusted_sources at discovery. At invocation the implementation MUST recheck source trust before R3. The implementation MUST deny an untrusted source with `untrusted_source` before R3 is reached. (Locks the S-R2-04 / S-R3-04 precedence — see conformance v0.2.1.)
-3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules and §3.11 for optional approvals and §3.12 for optional subject rules.
+3. **R3 Tier (E2/A2):** for an approvable invocation with agent.tier < capability.required_tier, the implementation MUST return `step_up` with `tier_escalation` and an obligation (§3.8). For an under-tier invocation without an approval path, the implementation MUST deny. The implementation MUST take tier from the policy binding, never from payload. See §3.10 for optional session rules, §3.11 for approvals, §3.12 for optional subject rules, and §3.13 for optional step and target holds.
 4. **R4 Egress (CANON):** the implementation MUST start with `p(zone)` for the calling identity's policy-bound endpoint. The caller MAY supply `crossing_egress_tier` as a tightening tag. For a supplied tier, the implementation MUST compute the effective ceiling as `min(p(endpoint.zone), p(action.crossing_egress_tier))`. The implementation MUST use the endpoint ceiling for a missing or null tag. The implementation MUST fail closed for a non-null tag outside the tier vocabulary. The implementation MUST NOT derive the ceiling from the action alone. The implementation MUST fail closed if the policy binding cannot be resolved. If `effective_p(response)` (§3.7) exceeds the effective ceiling, the implementation MUST deny with `egress_violation` unless a declared remediation transform narrows the action enough to pass (§3.9). When such a transform succeeds, the implementation MUST return `modify` with `transform_applied`. The implementation MUST record `detector_id` when a detector raised protection.
 5. **R5 Continuity (V3):** On suspension, the implementation MUST reroute to an equal-or-stricter (equal-or-higher-p) fallback. The implementation MUST deny with `undeclared_fallback` if the signal names a target not declared in policy. Otherwise, if no fallback is declared, the implementation MUST deny with `no_fallback`. If fallbacks are declared but none qualifies, the implementation MUST deny with `no_valid_fallback`.
    Authenticating the endpoint suspension signal is tracked under G2.3b and is outside this revision's scope.
@@ -478,7 +525,9 @@ In B, agent:run-l1 (T1): cannot see `read-secrets` (discover_min_tier T3 + sourc
         "label":{"type":"string","minLength":1},
         "match":{"enum":["exact","ascii_case_insensitive"],"default":"exact"},
         "from":{"type":"object","additionalProperties":{"type":"array","minItems":1,
-          "items":{"type":["string","integer"]}}}}}},
+          "items":{"type":["string","integer"]}}},
+        "must_be_absent":{"type":"object","additionalProperties":{"type":"array","minItems":1,
+          "items":{"type":"array","minItems":1,"items":{"type":["string","integer"]}}}}}}},
     "subject_rules": {"type":"array","items":{"type":"object","required":["id","subject","first","then","within_hours"],
       "properties":{
         "id":{"type":"string","minLength":1},
@@ -489,12 +538,20 @@ In B, agent:run-l1 (T1): cannot see `read-secrets` (discover_min_tier T3 + sourc
         "within_hours":{"type":"integer","minimum":1,"maximum":720},
         "outcome":{"enum":["step_up","deny"],"default":"step_up"},
         "approvable":{"type":"boolean"}}}},
+    "approval_rules": {"type":"array","items":{"type":"object","required":["id","when","capabilities"],
+      "properties":{
+        "id":{"type":"string","minLength":1},
+        "when":{"enum":["always","new_target","off_card_target"]},
+        "capabilities":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "subject":{"type":"string","minLength":1},
+        "known_for_days":{"type":"integer","minimum":1,"maximum":365,"default":90}}}},
     "endpoints": {"type":"array","items":{"type":"object",
       "required":["id","continuity_class","zone"]}}
   }
 }
 ```
 Validation rules:
+- The compiler MUST validate approval rules, subject absence paths, and cross-rule subject and identifier uniqueness (§3.13). The gateway MUST validate owner-declared targets against those subjects at session opening.
 - The compiler MUST validate subject declarations and subject rules, including cross-references and path overlaps (§3.12).
 - The compiler MUST check unique session rule IDs and resolve `first` and `then` against declared capabilities (§3.10).
 - The compiler MUST reject `approvable: true` on a session rule with outcome `deny` and treat `approvable: false` as absent (§3.10).

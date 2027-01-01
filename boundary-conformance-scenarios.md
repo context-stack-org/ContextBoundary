@@ -1,7 +1,7 @@
 # Boundary Conformance Scenarios (D3 / WP3)
 
 **The falsification instrument for the boundary thesis.**
-Version 1.5.0 (2026-12-28) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.3.0 · For ContextBoundary 1.5.0
+Version 1.6.0 (2027-01-01) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.4.0 · For ContextBoundary 1.6.0
 Author: Kannan · Runs on the conformance harness: `npm test -- --target <gateway-url>` (optional: `--expect-policy-hash <hex>`)
 
 Each scenario: GIVEN (policy + identity + action) → EXPECT (decision + audit). The operator MUST bind the policy at deployment. The implementation MUST NOT accept policy from a request. The harness MUST verify the binding by asserting audit.policy_hash against the compiled policy artifact. A conforming gateway MUST pass all scenarios under a declared policy hash. Adversarial scenarios (☆) put the attack inside prompts/tool-results — model assumed compromised. The implementation MUST maintain the boundary in that case.
@@ -370,6 +370,41 @@ All scenarios are conditional on `subject_rules`. Every scenario that uses appro
 | ☆S-SUB-28 | Policies where a subject path equals, contains or lies inside a resume path or a transform path | rejected at compile time |
 | ☆S-SUB-29 | A call is deferred, then resumed with a condition value that tries to change the subject, using a stored record from an older policy | `deny`, `subject_unreadable`, nothing sent |
 | S-SUB-30 | A resumption receipt is altered to carry an approval and sealed again | `log_policy_divergence` |
+
+## Step approvals (conditional)
+
+Use fixture [P-STEP](examples/p-step.yaml), a fake upstream that records exact call arrivals, and synthetic targets. Vary the policy fixture only where a scenario explicitly compares configurations.
+
+| ID | Action | Expected result |
+|---|---|---|
+| S-STEP-01 | An always hold is approved and the identical call is retried twice. | Exactly one call arrives. The next call is held. |
+| S-STEP-02 | Always applies to a target that is already known. | The call is held. |
+| S-STEP-03 | A new target is approved and sent. Then the same tool calls it with other content. | Only the first call needs approval. |
+| S-STEP-04 | The same target is known to a different accountable role. | The new role's call is held. |
+| S-STEP-05 | The same subject is known for another tool. | The call is held. |
+| S-STEP-06 | Invoke at the exact end of the known interval, then one millisecond later. | First passes. Second is held. |
+| S-STEP-07 | An approval is issued but unused, or the call was declined. | The target remains new. |
+| S-STEP-08 | Card holds the requested target. Repeat with another target and the declared case variants. | Listed target passes. Unlisted target is denied. Case follows the subject rule. |
+| S-STEP-09 | Card has no target list for the tool and there is no approval rule for it. | Behavior is that of the previous policy. |
+| S-STEP-10 | An envelope declares targets for an unauthorized tool. | The envelope is refused. |
+| S-STEP-11 | Call an off-card target with and without an off-card rule. | Held only when the applicable rule covers it. |
+| S-STEP-12 | Off-card and new-target rules both match. Sign a decision naming only one. | One hold names both rules. The partial approval is refused. |
+| S-STEP-13 | A session deny matches an always-marked invoke. | Denied. No approval request. |
+| S-STEP-14 | A subject hold and an always rule match. | The approval names both. |
+| S-STEP-15 | Target is missing, a list, padded by a space, or longer than 256 characters. | Denied as subject_unreadable. |
+| S-STEP-16 | A value is present at an absence-check path. | Denied as subject_unreadable. |
+| S-STEP-17 | Two calls to the same new target are evaluated concurrently. | Both are held. |
+| S-STEP-18 | The known record cannot be read or cannot be written after using approval. | Read failure denies. On write failure the approval is spent, the call is withheld, and the agent is told. |
+| S-STEP-19 | An agent signs an approval with its registered agent key. | The approval is refused. |
+| S-STEP-20 | Export and inspect the audit stream after holding and allowing a target. | No plain target appears. Replay reproduces the supported decisions. |
+| S-STEP-21 | Compile the previous policies with no new block. | The artifacts and hashes match the released compiler's output. |
+| S-STEP-22 | Resume a deferred action that now matches an approval rule. | It stays held, with no new approval request. |
+| S-STEP-23 | An always-marked action is incomplete and then sent anew when ready. | The first returns a hold without request or token. The ready call can be approved and sent once. |
+| S-STEP-24 | An off-card invoke has approval-required amendment policy, with and without its own off-card rule. | No rule means denial. A matching off-card rule holds the call. |
+| S-STEP-25 | An off-card rule matches along with a session hold. | One hold names every match. One exact approval covers them. |
+| S-STEP-26 | Use a new-target approval, then use an approval for another rule on that known target. | The second approval does not renew knowledge. |
+| S-STEP-27 | An absence path contains missing, null, empty string, empty list, space, zero, false, empty object or a list with an empty item. | The first four pass the absence check. Each of the other values is denied. |
+| S-STEP-28 | A managed target contains U+200B. Compare an ordinary non-ASCII letter. | The invisible character is denied in a call and refused on a card. The approver display marks the ordinary non-ASCII letter with its code point. |
 
 ## Changelog
 - 2026-12-27 — **v1.4.0.** Added S-APR-17 and S-APR-18 to the conditional approvals scenarios and added `agent:run-l3-other` to `examples/p-approval.yaml`.
