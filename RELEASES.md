@@ -2,6 +2,30 @@
 
 A ContextBoundary release pins every normative document by version, the conformance corpus, and the reference implementation that demonstrates it. A claim under `CONFORMANCE.md` names a release. Each release is identified by the git tag `vX.Y.Z` on this repository. This file records what each tag contains. Entries are added, never edited.
 
+## 1.6.0 — 2027-01-01
+
+| Document | Version | SHA-256 of the CR-stripped file |
+|---|---|---|
+| `boundary-policy-spec.md` | 1.4.0 | `01cfec33d1cbf42d3607d1a39c769c23f69ab0a697487494b2f13f8823e62bcd` |
+| `boundary-audit-spec.md` | 1.4.0 | `f4c32c6544af9e02e65d7dbaa0b6504fb014d10c25442fce637e6861e80a88c3` |
+| `boundary-conformance-scenarios.md` | 1.6.0 | `86176d4df94ecd3a596ec82cfdaea18e8cfbf4c38549b2f5b2557ce4b63d3ded` |
+| `CONFORMANCE.md` | 1.4.0 | `3d2c7b1262c65c299fd70d18a1e9b3e5be84aa217589c7d7521bb102cfda2234` |
+
+**Reference implementation and corpus.** Gateway `contextboundary-gw` tag `v2.6.0` at ac8f7979ae819f0a2e1182f79401e5e7e4e21ca1. P-STEP adds 27 conditional scenarios for optional step approvals and job-card targets.
+
+| Gateway corpus component | SHA-256 of the CR-stripped file |
+|---|---|
+| `test/step-approvals/compiler.mjs` | `36a882e622cec4537a72682dccd85142ca34abf70a2715f24f7be178933d65c3` |
+| `test/step-approvals/guards.mjs` | `da45596bbd2bc50d8c044510453be95f4009ce039edc254615c3bbf6dc794abd` |
+| `test/step-approvals/run.mjs` | `532e08edd146e554649a2d3d9b4bbc858a1110e9bbe626f684e73f3605d8bf29` |
+| `test/step-approvals/wrapper.mjs` | `9288a162aa7e595632fe193a3ec3a2a36d90535a60526f1eb84214d9dc900fb5` |
+
+| Fixture | Gateway fixture file | SHA-256 of the CR-stripped file | Compiled policy artifact SHA-256 |
+|---|---|---|---|
+| P-STEP | `test/conformance/fixtures/p-step.yaml` | `da64c2f9d96c4046e6af982aedbcd20e7260e02ecd841c0f406fbf404364c1af` | `7f6d223e184df04780164b3e0cf24b36a9f87f381426901f928c312efbefbe46` |
+
+The specification's `examples/p-step.yaml` matches the gateway fixture.
+
 ## 1.5.0 — 2026-12-28
 
 | Document | Version | SHA-256 of the CR-stripped file |

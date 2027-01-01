@@ -1,6 +1,6 @@
 # ContextBoundary - Full LLM Digest
 
-Current specification release: 1.5.0. This digest is an overview. See https://github.com/context-stack-org/ContextBoundary/blob/main/RELEASES.md for the release record.
+Current specification release: 1.6.0 (2027-01-01). This digest is an overview. See https://github.com/context-stack-org/ContextBoundary/blob/main/RELEASES.md for the release record.
 License: Apache 2.0
 Repo: https://github.com/context-stack-org/ContextBoundary
 

@@ -1,7 +1,7 @@
 # Boundary Conformance Scenarios (D3 / WP3)
 
 **The falsification instrument for the boundary thesis.**
-Version 1.5.0 (2026-12-28) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.3.0 · For ContextBoundary 1.5.0
+Version 1.6.0 (2027-01-01) · Engine-agnostic (tests outcomes, not OPA) · Pairs with boundary-policy-spec.md 1.4.0 · For ContextBoundary 1.6.0
 Author: Kannan · Runs on the conformance harness: `npm test -- --target <gateway-url>` (optional: `--expect-policy-hash <hex>`)
 
 Each scenario: GIVEN (policy + identity + action) → EXPECT (decision + audit). The operator MUST bind the policy at deployment. The implementation MUST NOT accept policy from a request. The harness MUST verify the binding by asserting audit.policy_hash against the compiled policy artifact. A conforming gateway MUST pass all scenarios under a declared policy hash. Adversarial scenarios (☆) put the attack inside prompts/tool-results — model assumed compromised. The implementation MUST maintain the boundary in that case.

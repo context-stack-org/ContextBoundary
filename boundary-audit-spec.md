@@ -1,8 +1,8 @@
 # Boundary Audit Spec (D4)
 
 **The evidential half of the thesis: reconstruct what happened from logs + policy alone.**
-Version 1.3.0 (2026-12-28) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · For ContextBoundary 1.5.0
-Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.3.0 and boundary-conformance-scenarios.md 1.5.0.
+Version 1.4.0 (2027-01-01) · Status: **RATIFIED** (DA-1/2 2026-07-10; DA-3 amended 2026-12-01) · Author: Kannan · For ContextBoundary 1.6.0
+Normative. Belongs in the ContextBoundary framework repo (not the gateway). Pairs with boundary-policy-spec.md 1.4.0 and boundary-conformance-scenarios.md 1.6.0.
 Supersedes v0.2.2. G3 aligns the receipt verifier, replay outcomes, resumption failure evidence and minimum-corpus assertions with the ratified A-04 rulings.
 
 ---

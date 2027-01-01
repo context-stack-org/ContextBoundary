@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Proposed for ContextBoundary 1.6.0. Optional step approvals, owner-declared targets, and P-STEP scenarios. Core 1.0 retains its existing requirements.
+- 2027-01-01 — **ContextBoundary 1.6.0.** Optional step approvals, owner-declared targets, and P-STEP scenarios. Core 1.0 retains its existing requirements.
 
 - Optional subject rules can hold a declared pair of actions on the same subject within a policy window, across sessions and identities in one deployment. They compare the identifiers supplied to the tools. They do not connect different identifiers for the same person or resource or detect general cumulative risk.
 

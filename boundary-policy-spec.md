@@ -1,7 +1,7 @@
 # Boundary Policy Schema (D1)
 
 **ContextBoundary — machine-checkable policy vocabulary.**
-Version: 1.3.0 (2026-12-28) · Optional session rules (§3.10), approvals (§3.11) and subject rules (§3.12) · License: Apache 2.0 · For ContextBoundary 1.5.0
+Version: 1.4.0 (2027-01-01) · Optional session rules (§3.10), approvals (§3.11), subject rules (§3.12) and step approvals (§3.13) · License: Apache 2.0 · For ContextBoundary 1.6.0
 
 Version: 1.0.0 (2026-12-03) · Status: **released as ContextBoundary 1.0.0** 2026-12-03; §8 ratified 07-08; egress-tier direction corrected to canon 07-09; decision vocabulary §3.9 added 09-20; detectors defined (§3.7) 12-01; R4 ceiling bound to the identity's endpoint (G2.3) 12-01; BCP 14 keywords throughout (G2.8) 12-02; **canonical `step_up`, R5 codes (G3) 12-02** · License: Apache 2.0
 
